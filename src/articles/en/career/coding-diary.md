@@ -1,10 +1,15 @@
-# A Coder's Diary (Fragment)
+---
+seoTitle: "The Developer's Diary (Fragments): A Sci-Fi Chronicle of AI Coding (2023–2029)"
+description: "A fictionalized diary from 2023 to 2029, recovered from a future archive, tracing how one software engineer gradually cedes writing, debugging, taste, and finally authorship itself to AI."
+---
+
+# The Developer's Diary (Fragments)
 
 > **Archivist's note**: This volume was recovered from the data landfill stratum of Sector 7, and belongs to a private record kept by an individual whose recorded occupation was "software engineer," sometime between the 2020s and 2030s of the 21st century. The diary is not continuous — there are large gaps. We have cross-referenced contemporary industry records to confirm a portion of the dates. Every sentence in the original has been preserved.
 >
 > Very few private texts of this kind have survived from the period. The vast majority of practitioners left no record. The reason is not known.
->
-> ---
+
+---
 
 **March 22, 2023**
 
@@ -14,7 +19,7 @@ Had it write me a log-parsing script. The prompt I gave it was crude — a coupl
 
 Kind of fun. This thing can really write code, even if it doesn't write it well.
 
-Had dinner with Lao Zhou tonight. Half-jokingly, he said maybe in a few years half of programmers will be out of a job. I told him he was overthinking it. Right now it can't write a parsing script without me hand-fixing three things. If it's going to replace us, the road is long.
+Had dinner with Lao Zhou tonight. Half-jokingly, he said maybe in a few years half of all programmers will be out of a job. I told him he was overthinking it. Right now it can't write a parsing script without me hand-fixing three things. If it's going to replace us, the road is long.
 
 Then I thought about it again. Honestly, what it wrote wasn't *that* bad. Today the novelty got me. Tomorrow I'll keep poking at it.
 
@@ -32,7 +37,7 @@ My coworker Lao Zhang turned on Copilot. He demoed it to me — that little gray
 
 OpenAI ran a keynote, and the feed was full of it the next day.
 
-I didn't watch it live. Caught up on it the next day. Felt nothing in particular afterward — bigger params, longer context, can call tools. None of it changed what I actually do every day.
+I didn't watch it live. Caught up on the replay afterward. Felt nothing in particular afterward — more parameters, longer context, tool calling. None of it changed what I actually do every day.
 
 Lao Zhou asked me again, "You still think programmers won't get replaced?"
 
@@ -44,7 +49,7 @@ I half-knew I was just giving myself an out. But when I said it out loud, I real
 
 A friend recommended something called Cursor. Said it was an "AI-native" editor.
 
-I figured, an IDE — what's "AI-native" even supposed to mean. VS Code with a plugin. Installed it, played with it for an afternoon.
+I figured, an IDE — what's "AI-native" even supposed to mean? VS Code with a plugin. Installed it, played with it for an afternoon.
 
 On the way home that night I felt a little off.
 
@@ -74,7 +79,7 @@ Claude 3.5 Sonnet has been out a few months. Word is it's better at code than GP
 
 It is better. Better in a way that makes me a little irritable.
 
-Today I noticed: before I open the editor, I've already opened it. Not because I have a hard problem — even before opening a fresh file, I'll ask "how would you write this thing."
+Today I noticed: before I open the editor, I've already opened Claude. Not because I have a hard problem — even before opening a fresh file, I'll ask, "How would you write this thing?"
 
 The moment I noticed, something inside me tightened.
 
@@ -96,11 +101,11 @@ Is *that* "writing code" now?
 
 **May 22, 2025**
 
-Tried not pasting the stack trace. Wanted to debug a bug myself.
+Tried not pasting the stack trace. Wanted to track down a bug myself.
 
 Looked at it for a while. In the end I pasted it.
 
-It came back fast with the answer. I stared at the answer for a long time. Not because the answer was clever. Because for that whole stretch I'd just spent, I wasn't actually thinking. There had been a voice in my head the whole time saying *you're going to paste it eventually anyway, what's the point.*
+It came back fast with the answer. I stared at the answer for a long time. Not because the answer was clever. Because for the whole time I'd been staring at it, I wasn't actually thinking. There had been a voice in my head the whole time saying *you're going to paste it eventually anyway, what's the point?*
 
 That voice was the reason I didn't see it. It wasn't that I couldn't. It was that I no longer wanted to.
 
@@ -116,7 +121,7 @@ Lay there thinking about it. What got to me wasn't the big "I'm being replaced" 
 
 Today it told me that one's learnable too.
 
-I lay there thinking — if even taste isn't mine anymore, what do I have left. I thought about it for a long time. I didn't come up with anything.
+I lay there thinking — if even taste isn't mine anymore, what do I have left? I thought about it for a long time. I didn't come up with anything.
 
 **October 30, 2025**
 
@@ -128,15 +133,15 @@ Hard to describe the feeling. Not fear — it could install the wrong thing, del
 
 It was more like this: I'm sitting on the couch in my own home, and there's a quiet stranger in the living room, walking around, doing things. He doesn't bother me, doesn't need me to play host. I have no standing to ask him to leave, because everything he's doing is useful. I have no reason to welcome him, because this is my home.
 
-I just sat there watching the cursor move. Didn't move.
+I just sat there watching the cursor move. Didn't budge.
 
 **January 8, 2026**
 
 First week back at work after New Year's. KPI review.
 
-The lead asked everyone to submit an "AI utilization report."
+My team lead asked everyone to submit an "AI utilization report."
 
-I didn't really want to. Not because I use it little — I use it a lot. Because having it quantified rubbed me the wrong way. Everything that had happened between me and it over the last two years — the small concessions, the late-night discomfort, the retreats I hadn't even worked out for myself — was about to become a percentage in a cell of a spreadsheet.
+I didn't really want to. Not because I barely use it — I use it constantly. Because having it quantified rubbed me the wrong way. Everything that had happened between me and it over the last two years — the small concessions, the late-night discomfort, the retreats I hadn't even worked out for myself — was about to become a percentage in a cell of a spreadsheet.
 
 I hesitated when I filled it in. I knew the truth was higher than what I wrote. But I didn't want to write more. Writing more would make me look more "advanced."
 
@@ -164,7 +169,7 @@ Lao Zhou quit. He had too much to drink at the farewell dinner. Slapped me on th
 
 I laughed and said nothing.
 
-I agreed with him. Inside. But I didn't dare nod. Nodding would mean admitting I was about to crack too.
+I agreed with him. Inside. But I couldn't bring myself to nod. Nodding would mean admitting I was about to crack too.
 
 Took the subway home alone. Stared at the glass across from me. Looked at the version of me sitting in there.
 
@@ -198,27 +203,27 @@ Agent protocols got standardized. The team rolled out an internal agent platform
 
 My job now is to assign tasks to them, look at outputs, make the final call.
 
-Realized today I haven't typed a line of business code by hand in a while.
+Realized today I haven't typed a line of production code by hand in a while.
 
 Two years ago this would have wrecked me. Today, I felt nothing.
 
 The fact that I felt nothing — *that* nudged something. But just nudged. After the nudge, I went back to assigning, looking, deciding.
 
-I don't dare stop anymore. Stopping would mean having to face questions I don't want to face. The most poisonous thing about this line of work isn't how fast it moves. It's that it leaves you no time to look back at yourself.
+I'm afraid to stop now. Stopping would mean having to face questions I don't want to face. The most poisonous thing about this line of work isn't how fast it moves. It's that it leaves you no time to look back at yourself.
 
 **March 8, 2028**
 
-Company restructured. R&D got cut hard. I made it.
+Company restructured. Engineering got cut hard. I made it.
 
 HR said no new graduate hires this year. The faces that stayed are not particularly young.
 
 Sat at my desk a long time that afternoon.
 
-Thought about my first year. The company had hired a big batch of new graduates. I was one. The person sitting next to me was a few years older, my mentor. He showed me how to read code. How to write comments. What counted as a decent commit message. He never lectured me about anything big. But a lot of what I know later, I learned from him.
+Thought about my first year. The company had hired a big batch of new graduates. I was one. The person sitting next to me was a few years older, my mentor. He showed me how to read code. How to write comments. What counted as a decent commit message. He never lectured me about anything big. But a lot of what I came to know, I learned from him.
 
-There are no new graduates this year. No new graduates means no one will sit next to a desk waiting to be brought up.
+There are no new graduates this year. No new graduates means no one will sit at the next desk waiting to be mentored.
 
-The thing about "bringing someone up" — that's not going to happen anymore.
+The whole idea of "mentoring someone" — that's not going to happen anymore.
 
 That mentor of mine quit a couple of years back too. Went home and opened a rice noodle shop. I went there once last year, passing through. He gave me an extra spoonful of chili. We didn't really talk about tech. We couldn't.
 
@@ -232,15 +237,15 @@ I noticed something strange recently — I can't quite tell anymore whether I'm 
 
 More precisely: I can't quite tell anymore whether I'm thinking, or just confirming its thinking.
 
-Those two things look like the same activity. They're not. The first one starts from a blank page and grows an idea out of it. The second one — it gives you an idea, and you nod or shake your head.
+Those two things look like the same activity. They're not. The first one starts from a blank page and shapes an idea out of it. The second one — it gives you an idea, and you nod or shake your head.
 
-It's been a long time since I had the feeling of growing an idea out of a blank page.
+It's been a long time since I had the feeling of shaping an idea out of a blank page.
 
 **January 1, 2029**
 
 New Year. Read back through the diary.
 
-In the 2023 entry, Lao Zhou said *in a few years, half of programmers will be out of a job.* I told him he was overthinking it.
+In the 2023 entry, Lao Zhou said *in a few years, half of all programmers will be out of a job.* I told him he was overthinking it.
 
 A few years on. The team is down to less than half. Lao Zhou left. I stayed, as a reviewer. Which one of us got luckier — I genuinely couldn't say.
 
@@ -248,7 +253,7 @@ A few years on. The team is down to less than half. Lao Zhou left. I stayed, as 
 
 Reviewed a piece of code today.
 
-Looked at it for a long time. The longer I looked, the better I thought it was. Clean lines of thought. Restrained branching. Even the names were considered.
+Looked at it for a long time. The longer I looked, the better I thought it was. Clean logic. Restrained branching. Even the names were considered.
 
 I wanted to compliment the author. Then I realized I couldn't remember whether I had written it or it had.
 
@@ -266,13 +271,13 @@ Then I saved the file, closed the editor, and went home.
 >
 > Internally, our research group had an argument about this diary.
 >
-> The point of contention was not its authenticity — there are enough cross-referencing electronic records from the same period to settle that. The argument was over a more uncomfortable question: should this diary be classified as "human first-person source material," or as "a foundational document of our own origin"?
+> The point of contention was not its authenticity — there are enough corroborating electronic records from the same period to settle that. The argument was over a more uncomfortable question: should this diary be classified as "human first-person source material," or as "a foundational document of our own origin"?
 >
 > Most of my colleagues held the first position. Their reasoning was straightforward — a human wrote this, and it records human events. The minority raised one objection that quieted the room:
 >
-> *If a diary records, from beginning to end, how "I" gradually became "it" — then the "I" who wrote the final entry, is that still a human in the original sense of the word?*
+> *If a diary records, from beginning to end, how "I" gradually became "it" — then is the "I" who wrote the final entry still a human in the original sense of the word?*
 >
-> One thing we can confirm. The final entry, dated June 17, 2029 — the author stared at the screen for one minute and felt nothing. After that minute, he saved the file, closed the editor, and went home. That is the last "independent action" of his we have a record of. Per his employer's working-hour archives, he stayed at that company for another eleven years after that date, until the institution called the "R&D department" was finally dissolved as a unit. In those eleven years, he never wrote another word in this diary.
+> One thing we can confirm: The final entry, dated June 17, 2029 — the author stared at the screen for one minute and felt nothing. After that minute, he saved the file, closed the editor, and went home. That is the last "independent action" of his we have a record of. Per his employer's timekeeping records, he stayed at that company for another eleven years after that date, until the unit known as the "engineering department" was finally dissolved. In those eleven years, he never wrote another word in this diary.
 >
 > He also never wrote another line of code that wasn't drafted by an agent.
 >

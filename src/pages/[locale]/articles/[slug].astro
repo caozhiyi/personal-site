@@ -42,9 +42,8 @@ const { Content } = post;
 // Extract title from the raw markdown content or filename
 const rawContent = post.rawContent();
 const titleLine = rawContent.split("\n").find((line) => line.trim().startsWith("# "));
-const title = titleLine ? titleLine.replace(/#\s*/, "").replace(/\s*->\s*done\s*$/, "").trim() : "文章";
-
 const locale = Astro.params.locale as Locale;
+const title = titleLine ? titleLine.replace(/#\s*/, "").replace(/\s*->\s*done\s*$/, "").trim() : (locale === "zh" ? "文章" : "Article");
 const content = siteContent[locale];
 
 // Find this article's metadata: first in flat writings, then in grouped writings
@@ -438,6 +437,7 @@ const qrCodeSvg = locale === "zh"
   // Only execute if there's at least one Mermaid block on the page
   const mermaidBlocks = document.querySelectorAll('pre[data-language="mermaid"]');
   if (mermaidBlocks.length > 0) {
+    const isZh = document.documentElement.lang.startsWith('zh') || location.pathname.includes('/zh/');
     // Dynamically import Mermaid from CDN to keep initial load lightweight
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
 
@@ -453,7 +453,7 @@ const qrCodeSvg = locale === "zh"
       container.setAttribute('data-mermaid-code', codeText.trim());
 
       // Insert loading placeholder
-      container.innerHTML = '<div class="mermaid-loading">渲染图表中...</div>';
+      container.innerHTML = `<div class="mermaid-loading">${isZh ? '渲染图表中...' : 'Rendering diagram...'}</div>`;
 
       // Replace pre with the new container
       pre.parentNode?.replaceChild(container, pre);
@@ -509,7 +509,7 @@ const qrCodeSvg = locale === "zh"
           }
         } catch (error: any) {
           console.error('Mermaid rendering failed:', error);
-          container.innerHTML = `<pre style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05); padding: 12px; border-radius: 6px; font-size: 0.85rem; width: 100%; overflow-x: auto; margin: 0;">图表渲染失败: ${error.message}</pre>`;
+          container.innerHTML = `<pre style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05); padding: 12px; border-radius: 6px; font-size: 0.85rem; width: 100%; overflow-x: auto; margin: 0;">${isZh ? '图表渲染失败' : 'Diagram rendering failed'}: ${error.message}</pre>`;
         }
       }
     };

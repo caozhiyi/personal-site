@@ -10,20 +10,20 @@ The service I'm going to describe — let's just call it the **data conversion s
 
 - Receive data from the legacy client protocol
 - Receive data from the new client protocol
-- Different data types, each with its own business processing logic (the "type" here is admittedly fuzzy — you can think of it as different protobuf message shapes)
-- Different computation logic per type
-- Different filtering and validation per type
+- Route multiple data types, each with its own processing logic ("type" here is a loose label — think of different protobuf message schemas)
+- Run type-specific computation logic
+- Apply type-specific filtering and validation
 - Forward the processed data downstream to multiple services
 
 Functionally speaking: it exposes several inbound protocol endpoints to the world outside the cluster, and fans out to several downstream services inside the cluster. That kind of shape lines up almost perfectly with **hexagonal architecture**.
 
 What's hexagonal architecture? It's described in *Microservices Patterns*. The short version: the outer ring is a collection of protocol adapters; the inner core is the business domain logic. Borrowing the textbook diagram:
 
-![image.png](/images/articles/architecture-practice-data-conversion-service-1.png)
+![Hexagonal architecture textbook diagram showing ports and adapters around the core domain](/images/articles/architecture-practice-data-conversion-service-1.png)
 
 This is a different beast from classic MVC. MVC has a controller layer, a domain/business layer, and a storage/infrastructure layer, organized as a strict downward stack — by convention you don't skip layers. That structure works fine for clean linear flows, but it starts to creak when a service has a lot of upstream and downstream relationships. Hexagonal architecture drops the strict layering. The MVC "domain layer" becomes the core, and around it sit a ring of protocol adapters:
 
-![six_archtructure.png](/images/articles/architecture-practice-data-conversion-service-2.png)
+![Hexagonal architecture of the data conversion service with inbound and outbound protocol adapters](/images/articles/architecture-practice-data-conversion-service-2.png)
 
 Roughly that shape. The service has **no persistent state** and **no database interaction**, which simplifies things considerably.
 
@@ -33,12 +33,12 @@ The outbound adapters mirror this — they take in-memory data from the core dom
 
 The next design question: **how should the adapters and the core domain be organized in code, and how should the threading look?** When designing the internals of a service, I keep one simple rule in mind: *use interfaces to build the skeleton; use implementations to fill in the detail.* So the first thing to figure out is how to express this architecture through interfaces.
 
-If you stare at the business logic, the whole thing collapses into a **data processing pipeline**. The processing path for any given piece of data is determined the moment it lands on an inbound adapter. That path consists of:
+If you look closely at the core processing logic, the whole thing collapses into a **data processing pipeline**. The processing path for any given piece of data is determined the moment it lands on an inbound adapter. That path consists of:
 
 - Protocol parsing (deserializing the protobuf)
 - Protocol adaptation (translating legacy-protocol data into the new protocol shape)
 - Type-specific computation
-- Type-specific business filtering
+- Type-specific filtering
 - Forwarding to downstream services
 
 You can think of these as stages on an assembly line. The core of the service is just: receive a piece of data, walk it through the line. That shape is a textbook fit for the **Chain of Responsibility** pattern.
@@ -49,11 +49,11 @@ For convenience, I'll call each node on the chain a **handler**. Start with an i
 
 ```java
 public interface IHandler<T> {
-    bool handle(T data);
+    boolean handle(T data);
 }
 ```
 
-Generic on `T` because — as mentioned — there are several data types, and each type's processing logic specializes the template parameter to fit its own business rules.
+Generic on `T` because — as mentioned — there are several data types, and each type's processing logic specializes the type parameter to fit its own rules.
 
 To make life easier for the chain's caller, layer in another pattern: **Composite**.
 
@@ -62,11 +62,11 @@ To make life easier for the chain's caller, layer in another pattern: **Composit
 Implement a special handler that internally holds a list of handlers, and walks them in order inside its own `handle` method. From the caller's perspective, there's no chain — there's just a handler:
 
 ```java
-public class IHandlerGroup implements IHandler<T> {
+public class HandlerGroup<T> implements IHandler<T> {
     private List<IHandler<T>> handlers;
 
-    public bool handle(T data) {
-        for (handler : handlers) {
+    public boolean handle(T data) {
+        for (IHandler<T> handler : handlers) {
             if (!handler.handle(data)) {
                 return false;
             }
@@ -82,9 +82,9 @@ Still not perfect though. Multiple data types, each with its own computation, tr
 
 > **Builder:** separate the construction of a complex object from its representation, so that the same construction process can create different representations.
 
-A few language and framework features come in handy here. We've got a pile of handlers, each handler is meaningful for a specific data type. So define a custom annotation that marks which data type each handler applies to. Then let Spring's dependency injection collect every handler at startup, and let the builder use the annotation to dispatch each handler into the correct chain. Construction problem solved.
+A few language and framework features come in handy here. We have a collection of handlers, each tied to a specific data type. So define a custom annotation that marks which data type each handler applies to. Then let Spring's dependency injection collect every handler at startup, and let the builder use the annotation to dispatch each handler into the correct chain. Construction problem solved.
 
-But not quite. All those handlers being hard-wired into the builder means: who decides their order? What if I want to disable one? Touching code for a tweak that simple is overkill. So lift the chain composition into a **config file**. Something like a YAML:
+But not quite. All those handlers being hard-wired into the builder means: who decides their order? What if I want to disable one? Touching code for a tweak that simple is overkill. So lift the chain composition into a **config file** — for example, YAML:
 
 ```yaml
 A-data-type:
@@ -105,11 +105,11 @@ public @interface HandlerAnnotation {
 
 Any new handler that implements `IHandler` and adds the annotation gets picked up and slotted into the chain via the config file, **without modifying a single line in any other file**. That's the Open/Closed Principle in practice. Clean.
 
-So much for stitching the business logic together. On to the second question: **what should the threading model look like?**
+So much for stitching the processing logic together. On to the second question: **what should the threading model look like?**
 
-The inbound adapters spin up their own I/O threads to listen for incoming requests — whether that's pulling from a Kafka-style message queue, or accepting HTTP requests. Java's typical approach is for the controller layer to run an I/O thread pool that blocks waiting on requests, usually backed by something like Netty's NIO underneath. That pool's threads are the framework's; you generally don't run business logic on them. You need a separate worker pool to do that work.
+The inbound adapters spin up their own I/O threads to listen for incoming requests — whether that's pulling from a Kafka-style message queue or accepting HTTP requests. In Java, the inbound layer typically runs a framework-managed I/O thread pool (often built on Netty's NIO event loop) to accept and read incoming traffic. Those threads belong to the framework; you generally don't want to run application logic directly on them. Instead, you hand the work off to a separate worker pool.
 
-Which raises the obvious question: **how do you map multiple chains-of-responsibility onto threads?**
+Which raises the obvious question: **how do you map multiple chains of responsibility onto threads?**
 
 The first instinct is one worker pool per data type, each pool dedicated to one chain. But that ages badly. You end up with multiple pools and no good way to size each one. Threads above the CPU core count actively hurt rather than help. And you have no way to predict whether the data-type traffic mix will be balanced — making per-pool sizing a guessing game.
 
@@ -117,10 +117,15 @@ Better trick: **collapse it back to a single pool**, by leaning on the abstracti
 
 ```java
 public class Task<T> {
-    private final T data;            // process data
+    private final T data;              // payload to process
     private final IHandler<T> handler; // handler group
 
-    public handle() {
+    public Task(T data, IHandler<T> handler) {
+        this.data = data;
+        this.handler = handler;
+    }
+
+    public void handle() {
         handler.handle(data);
     }
 }
@@ -133,14 +138,14 @@ The controller submits a task to the pool. A worker thread pulls a task off the 
 Controller-side logic becomes embarrassingly simple:
 
 - Receive data, do basic validation
-- Look up the right handler by data type, wrap it into a Task, hand it to the pool
+- Look up the right handler by data type, wrap it into a `Task`, hand it to the pool
 
-![data_process_thread.png](/images/articles/architecture-practice-data-conversion-service-3.png)
+![Threading model showing inbound I/O threads dispatching Task objects to a shared worker thread pool](/images/articles/architecture-practice-data-conversion-service-3.png)
 
 The threading picture is just as simple. Perfect.
 
 ---
 
-That's the internal architecture of a real production service. I've stripped the business specifics, but the design backbone is intact. After it shipped, **four instances of this service absorbed all the traffic that twelve legacy services used to handle** — call it a clean exit.
+That's the internal architecture of a real production service. I've stripped out the domain-specific details, but the design backbone is intact. After it shipped, **four instances of this service absorbed all the traffic that twelve legacy services used to handle** — a clean win.
 
-The original inspiration came from **Envoy**. Envoy is a high-performance L3/L4/L7 proxy, sitting at the data plane of the now-massively-popular service mesh world. It dynamically reshapes its protocol translation and forwarding pipelines via the xDS protocol, and the design ideas are essentially what we've walked through here. So if anything, this service comes from good stock.
+The original inspiration came from **Envoy**, a high-performance L3/L4/L7 proxy sitting at the data plane of the service mesh ecosystem. It dynamically reshapes its protocol translation and forwarding pipelines via the xDS protocol, and the design ideas are essentially what we've walked through here. So if anything, this service comes from good stock.

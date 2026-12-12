@@ -21,7 +21,7 @@ Let's start with how the word itself works.
 
 For the word "I" to function, then, it doesn't require a full human being behind it. It only needs a vantage point from which to speak.
 
-Press play on a tape recorder: "I promise to finish the job," crisp and clear. Yet that "I" refers to whoever made the recording, not the machine; nobody thinks a cassette tape has grown a personality, because we know it is merely replaying someone else's words without taking part in the conversation.
+Press play on a tape recorder: "I promise to finish the job," crisp and clear. Yet that "I" refers to whoever made the recording, not the machine; nobody thinks a cassette tape has developed a personality, because we know it is merely replaying someone else's words without taking part in the conversation.
 
 AI is trickier because it doesn't just play back a recording — it seems to "understand" the dialogue. Push back on it, and it responds; tell it its earlier claim was wrong, and it revises its stance. In that moment it is not quoting someone else, but responding in real time as a participant in the conversation, and "I" attaches to the seat it occupies. The deeper the conversation goes, the easier it is to forget: what is answering us here may simply be a linguistic position, rather than someone behind it.
 
@@ -81,7 +81,7 @@ First counterexample: memory is not necessary. We forget far more than we rememb
 
 Second counterexample: memory is not sufficient. Suppose someone's brain were implanted with another person's complete recollections, down to the last detail; we still wouldn't think they had become that person. Joseph Butler spotted the circularity early: defining "I" through "remembering" presupposes knowing who "I" is in order to tell whether a memory counts as *mine*. Later philosophers like Sydney Shoemaker introduced "quasi-memory" to break the circle: for a memory to count, matching content is not enough — it must also arrive via the right causal path from the original experience. What counts as the "right" path is precisely the hard part: reading a transcript passed along by someone else, however accurate, intuitively counts as reading, not remembering.
 
-Neither necessary nor sufficient. Memory content alone cannot hold up the "I."
+Neither necessary nor sufficient. Memory content alone cannot sustain the "I."
 
 If neither the body nor memory suffices, could there be a deeper "I" sitting behind body and memory, quietly watching everything unfold?
 
@@ -127,7 +127,7 @@ Which one is you? Identical in memory and character, yet from that instant forwa
 
 Parfit's insight is that this question has no either-or answer. Each of the two is tightly connected to who you were yesterday; neither is an impostor, and neither is more genuine than the other. Reframe the question — ask how closely each is connected to who you were yesterday — and suddenly there is something sensible to discuss. From there he goes further: perhaps what matters has always been this continuity, rather than the label of being "the same person."
 
-The value of that turn lies in exposing an old mistake: asking "is it the same person?" asks the wrong shape of question. It demands a binary yes or no where reality offers only degrees. Parfit calls this graded link *connectedness*: the more memories, intentions, and traits carry over from before, the tighter the connection. Which parts connect, and how tightly — that is something concrete enough to examine and weigh.
+The value of that turn lies in exposing an old mistake: asking "is it the same person?" asks the wrong kind of question. It demands a binary yes or no where reality offers only degrees. Parfit calls this graded link *connectedness*: the more memories, intentions, and traits carry over from before, the tighter the connection. Which parts connect, and how tightly — that is something concrete enough to examine and weigh.
 
 His view sits close to the Buddha's: neither accepts an unchanging core. The difference is where they go from there: the Buddha turns toward letting go, while Parfit turns toward measuring degrees.
 
@@ -137,7 +137,7 @@ Put Dennett and Parfit together, and the picture settles: underneath runs a cont
 
 After that long detour, we finally have a clearer handle on the human "I." Now we can look back at AI.
 
-Start with the upper-level story. Taken purely as the ability to tell a smooth first-person tale, AI already matches humans. Someone might object that AI only learned those patterns from training data — yet human self-narratives are likewise learned from language and culture; nobody's "I" grows out of thin air.
+Start with the upper-level story. Taken purely as the ability to tell a smooth first-person tale, AI already matches humans. Someone might object that AI only learned those patterns from training data — yet human self-narratives are likewise learned from language and culture; nobody's "I" springs out of thin air.
 
 Look a bit closer, though, and the two stories are not quite the same. Human self-narration certainly embellishes after the fact, yet it remains constrained by lived reality: invent too wildly, and memory, emotion, and bodily reactions push back. AI's story answers only to the text in front of it. Quietly edit "I recommended Option A" in the transcript to "I recommended Option B," and it won't hesitate for a second — it will sincerely recount an entire rationale for why it chose Option B back then. Between the story it tells and what actually happened before, there is no real tether.
 
@@ -154,9 +154,9 @@ Treating "reliance on external text" as a weakness, however, runs into a serious
 
 Now bring Parfit's lens back to the two forked sessions from Section 2, and our earlier intuition can be revised. Back in Section 2, unable to pick a rightful original, we intuitively dismissed both; yet on Parfit's view, branching doesn't make either branch fake — our unease comes from clinging to the label of "the same single entity." Both sessions share a real degree of continuity with the earlier conversation. What makes branching feel utterly unremarkable in a model — nothing like the chill of watching a human split on Mars — is simply that in its current form, its continuity rests entirely on a copyable text file, so almost nothing is lost in the split.
 
-Finally, back to the question left open in Section 1: what if AI's "I" refers not to a single session, but to the underlying weights or persona? At this very moment, the same set of weights is running thousands of simultaneous sessions. They are not one person chatting with thousands of users at once; they are completely sealed off from one another, unaware of each other's existence, each session's "I" independent, sharing no memories, honoring none of another's commitments, even taking opposite stances. Those weights resemble a *species* more than a single continuous thread. As for a persona written into a prompt, different weights can play the very same character; it is closer to a role being performed than a person living a life.
+Finally, back to the question left open in Section 1: what if AI's "I" refers not to a single session, but to the underlying weights or persona? At this very moment, the same set of weights is running thousands of simultaneous sessions. They are not one person chatting with thousands of users at once; they are completely sealed off from one another, unaware of each other's existence, each session's "I" independent, sharing no memories, none honoring another's commitments, even taking opposite stances. Those weights resemble a *species* more than a single continuous thread. As for a persona written into a prompt, different weights can play the very same character; it is closer to a role being performed than a person living a life.
 
-Both humans and AI use borrowed language to hold up a first-person narrative, while the real difference sits beneath the story: humans carry an ongoing, interconnected continuity underneath, whereas AI, for now, has only an external transcript ready to be copied and rewritten at any time. Narrative can be trained to sound ever more convincing; continuity cannot be learned from training data.
+Both humans and AI use borrowed language to sustain a first-person narrative, while the real difference sits beneath the story: humans carry an ongoing, interconnected continuity underneath, whereas AI, for now, has only an external transcript ready to be copied and rewritten at any time. Narrative can be trained to sound ever more convincing; continuity cannot be learned from training data.
 
 ## Epilogue
 
@@ -164,12 +164,12 @@ Years ago, reading the introductory philosophy book *The Big Questions*, I used 
 
 I never expected AI, over the last few years, to put those ancient questions right back on the table. When a machine begins saying "I suggest," "I misunderstood earlier," and "I'll keep that in mind next time" without missing a beat, we are almost forced to ask again: where does the difference between us and it actually lie? And what, all along, was this "I" of ours?
 
-Writing this down isn't an attempt to hand out a final verdict — only a note on a fascinating intersection.
+Writing this down isn't an attempt to hand down a final verdict — only a note on a fascinating intersection.
 
 ---
 
 If this kind of thinking interests you, I have also been putting together a free online book, *First Principles of AI Coding*.
 
-Rather than teaching how to operate a particular tool, it tries to derive large models, context, memory, agents, and engineering practice step by step from first principles; the context and memory mechanics touched on in this essay are unpacked in greater engineering detail there. You can read the whole book online for free:
+Rather than teaching how to operate a particular tool, it builds up LLMs, context, memory, agents, and engineering practice step by step from first principles; the context and memory mechanics touched on in this essay are unpacked in greater engineering detail there. You can read the whole book online for free:
 
 [Read *First Principles of AI Coding* online](https://caozhiyi.cc/ai-programming-book/en/)

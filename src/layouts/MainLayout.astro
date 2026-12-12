@@ -35,7 +35,7 @@ const isZh = content.homePath.startsWith("/zh");
 const localeSlug = isZh ? "zh" : "en";
 const keywords = isZh
   ? "曹智轶,AI 编程,系统,网络,QUIC,云网络,长文写作"
-  : "Zhiyi Cao, AI programming, systems, networking, QUIC, cloud networking, long-form writing";
+  : "Zhiyi Cao, AI coding, AI engineering, distributed systems, networking, QUIC, cloud networking, technical writing";
 
 const normalizeIsoDate = (value?: string) => {
   if (!value) return undefined;
@@ -104,7 +104,7 @@ const defaultOgImage = new URL("/images/og/og-default.png", siteUrl).href;
 
     <title>{title}</title>
     <meta name="description" content={pageDescription} />
-    <meta name="author" content="曹智轶 / Zhiyi Cao" />
+    <meta name="author" content={isZh ? "曹智轶" : "Zhiyi Cao"} />
     <meta name="keywords" content={keywords} />
     <meta name="theme-color" content={themeColors.light} />
 

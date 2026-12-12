@@ -128,7 +128,7 @@ const sharedBooks = {
     },
     {
       title: "Cloud Networking: From Isolation to Connectivity",
-      description: "A long-form account of how networking evolves from isolated boundaries to global connectivity through VPC, Internet access, and hybrid cloud.",
+      description: "A long-form account of how networking evolves from network isolation to global connectivity through VPCs, public internet access, and hybrid clouds.",
       href: "https://caozhiyi.cc/network-book/",
       meta: "Book · Cloud Networking",
       cover: {
@@ -178,7 +178,7 @@ const sharedProjects = {
   en: [
     {
       title: "quicX",
-      description: "A self-contained C++17 QUIC and HTTP/3 stack that turns protocol constraints into testable implementation structure, spanning UDP I/O, TLS 1.3, QUIC streams, HTTP/3 routing, QPACK, server push, QLog, metrics, and interop validation.",
+      description: "A self-contained C++17 QUIC and HTTP/3 stack that turns protocol constraints into a clean, testable codebase, spanning UDP I/O, TLS 1.3, QUIC streams, HTTP/3 routing, QPACK, server push, QLog, metrics, and interop validation.",
       href: "https://github.com/caozhiyi/quicX",
       meta: "Open Source · C++17 · QUIC / HTTP/3",
       logo: {
@@ -191,12 +191,12 @@ const sharedProjects = {
       highlights: [
         "Covers QUIC v1 / v2, HTTP/3, QPACK, connection migration, congestion control, and loss recovery paths.",
         "Ships examples, tests, interop reports, QLog tracing, and runtime metrics to make protocol behavior observable.",
-        "Designed as an engineering lens for reading RFC constraints through concrete state machines and code boundaries."
+        "Designed to unpack RFC constraints, state machines, and edge cases into concrete, readable code."
       ]
     },
     {
       title: "CppNet",
-      description: "A cross-platform C++11 asynchronous TCP networking library built around a Proactor-style, multi-threaded event model, small public interfaces, callback-driven I/O, per-connection memory pools, timer wheels, and explicit layering.",
+      description: "A cross-platform C++11 asynchronous TCP networking library built around a Proactor-style, multi-threaded event model, a minimal public API, callback-driven I/O, per-connection memory pools, timing wheels, and clear layering.",
       href: "https://github.com/caozhiyi/CppNet",
       meta: "Open Source · C++11 · TCP Networking",
       logo: {
@@ -205,8 +205,8 @@ const sharedProjects = {
       },
       highlights: [
         "Uses epoll, wepoll, and kqueue to support Linux, Windows, and macOS.",
-        "Separates event driving, session management, and public interfaces so responsibilities stay clear.",
-        "Includes echo, HTTP, sendfile, pingpong, RPC, and multi-port examples for practical networking scenarios."
+        "Separates the event loop, session management, and public API so responsibilities stay clear.",
+        "Includes echo, HTTP, sendfile, ping-pong, RPC, and multi-port examples for practical networking scenarios."
       ]
     }
   ] satisfies Record<Locale, HighlightItem[]>
@@ -490,7 +490,7 @@ const sharedWritings = {
           href: "/en/articles/software-performance-cpu/"
         },
         {
-          label: "Software Performance: IO",
+          label: "Software Performance: I/O",
           href: "/en/articles/software-performance-io/"
         }
       ]
@@ -503,27 +503,27 @@ const sharedWritings = {
       publishedAt: "2026-12-04",
       related: [
         {
-          label: "It Is Not a Lesser Human: Notes on What LLMs Actually Are",
+          label: "Not a Lesser Human: Notes on What LLMs Actually Are",
           href: "/en/articles/llm-intelligence-blackbox/"
         }
       ]
     },
     {
       title: "AI Writes the Code for Us Now — So Who Understands It?",
-      description: "When AI writes ninety percent of the code and machines do most of the reading, who truly understands the code? Reflections on Anthropic's code review practices, the illusion of explanatory depth, and what AI explainers can never tell us.",
+      description: "When AI writes ninety percent of the code and machines do most of the reading, who truly understands the code? Reflections on Anthropic's code review practices, the illusion of explanatory depth, and what AI-generated explanations can never tell us.",
       href: "/en/articles/who-understands-the-code/",
       meta: "AI Coding · Code Review",
       publishedAt: "2026-11-15",
       related: [
         {
-          label: "Should We Still Learn CS Foundations in the Age of AI Coding?",
+          label: "Should We Still Learn CS Fundamentals in the Age of AI Coding?",
           href: "/en/articles/ai-basic-learning/"
         }
       ]
     },
     {
       title: "A Brief History of quicX",
-      description: "From cppnet and hudp to a full QUIC stack — the years-long story of building quicX, a C++17 QUIC/HTTP/3 library, and how AI reshaped the pace of the journey.",
+      description: "From CppNet and hudp to a full QUIC stack — the years-long story of building quicX, a C++17 QUIC/HTTP/3 library, and how AI reshaped the pace of the journey.",
       href: "/en/articles/quicx-history/",
       meta: "Systems · Networking",
       publishedAt: "2026-11-15",
@@ -535,28 +535,28 @@ const sharedWritings = {
       ]
     },
     {
-      title: "Software Ate Only Half the World: From Rule-Based to Token-Based",
-      description: "A long-form reflection on why software has only ever eaten the rule-codifiable half of the world, and how tokens are opening a second industrial track for the other half.",
+      title: "Software Ate Only Half the World: From Rules to Tokens",
+      description: "A long-form reflection on why software has only ever eaten the rule-governed half of the world, and how tokens are opening a new trajectory for the rest.",
       href: "/en/articles/software-second-half/",
       meta: "AI Coding · Industry",
       publishedAt: "2026-07-04"
     },
     {
       title: "The Repriced Engineer",
-      description: "As the industry shifts from rule-based to token-based delivery, the capability bundle of software engineers is being repriced: raw coding depreciates while judgment becomes the new scarce asset.",
+      description: "As the industry shifts from rule-based to token-based delivery, software engineers' skill sets are being repriced: raw coding depreciates while judgment becomes the new scarce asset.",
       href: "/en/articles/engineer-repricing/",
       meta: "AI Coding · Career",
       publishedAt: "2026-07-17"
     },
     {
-      title: "From API Gateway to AI Gateway: When Infrastructure Is Stretched by Tokens",
+      title: "From API Gateway to AI Gateway: How Tokens Reshape Infrastructure",
       description: "LLM traffic breaks the two hidden assumptions of the traditional API gateway — opaque payloads and deterministic behavior — and forces a new infrastructure layer that governs non-deterministic calls.",
       href: "/en/articles/ai-gateway-as-infra/",
       meta: "AI Coding · Infra",
       publishedAt: "2026-07-13"
     },
     {
-      title: "It Is Not a Lesser Human: Notes on What LLMs Actually Are",
+      title: "Not a Lesser Human: Notes on What LLMs Actually Are",
       description: "An essay exploring the nature of LLM intelligence through the lens of Turing, Searle, compression theory, and convergent evolution.",
       href: "/en/articles/llm-intelligence-blackbox/",
       meta: "AI Coding · Intelligence",
@@ -564,14 +564,14 @@ const sharedWritings = {
     },
     {
       title: "The Developer's Diary (Fragments)",
-      description: "A developer diary styled as a sci-fi piece from 2023 to 2029, tracking a programmer's journey through AI collaboration and agent-driven workflows.",
+      description: "A sci-fi developer diary spanning 2023 to 2029, tracing one engineer's journey through AI collaboration and agent-driven workflows.",
       href: "/en/articles/coding-diary/",
       meta: "Reflection · Career",
       publishedAt: "2026-05-27"
     },
     {
-      title: "You Think You're Chatting with AI, but You're Managing a Finite Textbox",
-      description: "An analysis of LLM context windows, system prompts, and multi-turn conversations to understand how to manage information within a finite attention budget.",
+      title: "You Think You're Chatting with AI — You're Actually Managing a Finite Text Box",
+      description: "An analysis of LLM context windows, system prompts, and multi-turn conversations — and how to manage information within a finite attention budget.",
       href: "/en/articles/ai-chat-is-context-management/",
       meta: "AI Coding · Context",
       publishedAt: "2026-05-22",
@@ -583,15 +583,15 @@ const sharedWritings = {
       ]
     },
     {
-      title: "Technical Beginners in the AI Era",
+      title: "Junior Engineers in the AI Era",
       description: "A reflection on how AI affects the growth path of junior developers, and how to cultivate core judgment and systems thinking.",
       href: "/en/articles/ai-area-studying/",
       meta: "AI Coding · Career",
       publishedAt: "2026-05-15"
     },
     {
-      title: "Should We Still Learn CS Foundations in the Age of AI Coding?",
-      description: "An examination of why foundational CS topics like data structures remain critical for developer judgment in the AI era.",
+      title: "Should We Still Learn CS Fundamentals in the Age of AI Coding?",
+      description: "An examination of why CS fundamentals like data structures and algorithms remain critical for developer judgment in the AI era.",
       href: "/en/articles/ai-basic-learning/",
       meta: "AI Coding · Foundations",
       publishedAt: "2026-05-29"
@@ -612,48 +612,68 @@ const sharedWritings = {
     },
     {
       title: "Why We Need QUIC",
-      description: "An explanation of the evolution from HTTP/1.x and HTTP/2 to QUIC, analyzing why we need user-space protocols to solve head-of-line blocking, achieve zero-RTT handshake, and support connection migration.",
+      description: "An explanation of the evolution from HTTP/1.x and HTTP/2 to QUIC, analyzing why we need user-space protocols to solve head-of-line blocking, enable 0-RTT handshakes, and support connection migration.",
       href: "/en/articles/why-we-need-quic/",
       meta: "Systems · Networking",
       publishedAt: "2026-03-01",
       related: [
         {
-          label: "Inside QUIC & HTTP/3, Ch. 13: The Cost of Reliability — Why QUIC Doesn't Copy TCP",
+          label: "Inside QUIC & HTTP/3, Ch. 13: The Cost of Reliability — Why QUIC Doesn't Copy TCP (Chinese)",
           href: "https://caozhiyi.cc/quicx-book/03_reliable/13_why_quic_rebuilds_reliability/"
         }
       ]
     },
     {
-      title: "Inside the Wave: From Vibe Coding to AI Collaboration",
+      title: "Riding the Wave: From Vibe Coding to AI Collaboration",
       description: "A reflection on the evolution of AI coding from chatbots and Copilots to autonomous agents, and what it means for developers.",
       href: "/en/articles/ai-collaboration/",
-      meta: "AI Coding · AI",
+      meta: "AI Coding · Collaboration",
       publishedAt: "2025-12-14"
     },
     {
-      title: "When Query Meets Distributed",
+      title: "When Queries Meet Distributed Systems",
       description: "An examination of list querying challenges in microservices, detailing the trade-offs between API composition, CQRS, and shared database patterns.",
       href: "/en/articles/distributed-query/",
       meta: "Systems · Design",
       publishedAt: "2025-10-14"
     },
     {
+      title: "Object-Oriented Programming",
+      description: "A reflection on OOP through the software crisis, abstraction, SOLID principles, and design patterns.",
+      href: "/en/articles/object-oriented-programming/",
+      meta: "Systems · OOP",
+      publishedAt: "2025-08-17"
+    },
+    {
+      title: "Network I/O Multiplexing",
+      description: "An exploration of sockets, non-blocking I/O, select/poll, epoll, threading models, and buffer management.",
+      href: "/en/articles/network-io-multiplexing/",
+      meta: "Systems · Networking",
+      publishedAt: "2025-06-08",
+      related: [
+        {
+          label: "Inside QUIC & HTTP/3, Ch. 3: Pipes and Hubs — The Architecture of Network I/O (Chinese)",
+          href: "https://caozhiyi.cc/quicx-book/01_infrastructure/03_network_io_abstraction/"
+        }
+      ]
+    },
+    {
       title: "Avoiding Software Decay",
-      description: "A reflection on why code inevitably slides into decay, and engineering strategies to mitigate technical debt.",
+      description: "A reflection on why codebases inevitably degrade over time, and engineering strategies to keep technical debt in check.",
       href: "/en/articles/avoid-software-decay/",
       meta: "Systems · Architecture",
       publishedAt: "2025-05-10"
     },
     {
-      title: "Architecture Practice: Data Conversion Service",
-      description: "Designing and building a high-throughput, zero-hardcoding extensible data service based on hexagonal architecture, chain of responsibility, and composite patterns.",
+      title: "Architecture in Practice: Building a Data Conversion Service",
+      description: "Designing and building a high-throughput, extensible data service with no hardcoded rules, combining hexagonal architecture, chain of responsibility, and composite patterns.",
       href: "/en/articles/architecture-practice-data-conversion-service/",
       meta: "Systems · Design",
       publishedAt: "2024-12-11"
     },
     {
       title: "Software Performance: CPU",
-      description: "An exploration of CPU hardware traits like multi-core execution, cache lines, and branch prediction, and how to optimize computational execution.",
+      description: "An exploration of CPU hardware traits like multi-core execution, cache lines, and branch prediction, and how to optimize compute-bound code.",
       href: "/en/articles/software-performance-cpu/",
       meta: "Systems · CPU",
       publishedAt: "2025-05-31",
@@ -665,10 +685,10 @@ const sharedWritings = {
       ]
     },
     {
-      title: "Software Performance: IO",
-      description: "An exploration of IO bottlenecks across disk, network, memory, and locks, and how system design trades long resources for short ones.",
+      title: "Software Performance: I/O",
+      description: "An exploration of I/O bottlenecks across disk, network, memory, and locks, and how system design leverages abundant resources to offset tight bottlenecks.",
       href: "/en/articles/software-performance-io/",
-      meta: "Systems · IO",
+      meta: "Systems · I/O",
       publishedAt: "2026-04-06",
       related: [
         {
@@ -676,13 +696,13 @@ const sharedWritings = {
           href: "/en/articles/production-performance-troubleshooting/"
         },
         {
-          label: "Inside QUIC & HTTP/3, Ch. 2: The Art of Copies — The Philosophy of Zero-Copy Buffers",
+          label: "Inside QUIC & HTTP/3, Ch. 2: The Art of Copies — The Philosophy of Zero-Copy Buffers (Chinese)",
           href: "https://caozhiyi.cc/quicx-book/01_infrastructure/02_zero_copy_buffer/"
         }
       ]
     },
     {
-      title: "How Large Models “Think”",
+      title: "How LLMs \"Think\"",
       description: "An explanation of tokens, attention, autoregressive generation, sampling, and why LLMs can be both impressive and unreliable in coding work.",
       href: "/en/articles/ai-understanding-code-illusion/",
       meta: "AI Coding · LLM",
@@ -700,7 +720,7 @@ const sharedWritings = {
           href: "/en/articles/cppnet-networking-library/"
         },
         {
-          label: "Network IO Multiplexing",
+          label: "Network I/O Multiplexing",
           href: "/en/articles/network-io-multiplexing/"
         },
         {
@@ -721,7 +741,7 @@ const sharedWritings = {
           href: "/en/articles/refactoring-cppnet/"
         },
         {
-          label: "Network IO Multiplexing",
+          label: "Network I/O Multiplexing",
           href: "/en/articles/network-io-multiplexing/"
         }
       ]
@@ -1027,7 +1047,7 @@ const sharedWritingGroups = {
   en: [
     {
       name: "Systems Design",
-      description: "Essays on abstraction, performance, memory, IO, and the constraints that shape software systems.",
+      description: "Essays on abstraction, performance, memory, I/O, and the constraints that shape software systems.",
       items: [
           {
                 title: "Production Performance Troubleshooting: From Flame Graph Blind Spots to RingBuffer Pitfalls",
@@ -1041,14 +1061,14 @@ const sharedWritingGroups = {
                     href: "/en/articles/software-performance-cpu/"
                   },
                   {
-                    label: "Software Performance: IO",
+                    label: "Software Performance: I/O",
                     href: "/en/articles/software-performance-io/"
                   }
                 ]
               },
           {
                 title: "A Brief History of quicX",
-                description: "From cppnet and hudp to a full QUIC stack — the years-long story of building quicX, a C++17 QUIC/HTTP/3 library, and how AI reshaped the pace of the journey.",
+                description: "From CppNet and hudp to a full QUIC stack — the years-long story of building quicX, a C++17 QUIC/HTTP/3 library, and how AI reshaped the pace of the journey.",
                 href: "/en/articles/quicx-history/",
                 meta: "Systems · Networking",
                 publishedAt: "2026-11-15",
@@ -1068,10 +1088,16 @@ const sharedWritingGroups = {
               },
           {
                 title: "Why We Need QUIC",
-                description: "An explanation of the evolution from HTTP/1.x and HTTP/2 to QUIC, analyzing why we need user-space protocols to solve head-of-line blocking, achieve zero-RTT handshake, and support connection migration.",
+                description: "An explanation of the evolution from HTTP/1.x and HTTP/2 to QUIC, analyzing why we need user-space protocols to solve head-of-line blocking, enable 0-RTT handshakes, and support connection migration.",
                 href: "/en/articles/why-we-need-quic/",
                 meta: "Systems · Networking",
-                publishedAt: "2026-03-01"
+                publishedAt: "2026-03-01",
+                related: [
+                  {
+                    label: "Inside QUIC & HTTP/3, Ch. 13: The Cost of Reliability — Why QUIC Doesn't Copy TCP (Chinese)",
+                    href: "https://caozhiyi.cc/quicx-book/03_reliable/13_why_quic_rebuilds_reliability/"
+                  }
+                ]
               },
           {
                 title: "Object-Oriented Programming",
@@ -1081,48 +1107,64 @@ const sharedWritingGroups = {
                 publishedAt: "2025-08-17"
               },
           {
-                title: "Network IO Multiplexing",
-                description: "An exploration of sockets, non-blocking IO, select/poll, epoll, threading models, and buffer organization.",
+                title: "Network I/O Multiplexing",
+                description: "An exploration of sockets, non-blocking I/O, select/poll, epoll, threading models, and buffer management.",
                 href: "/en/articles/network-io-multiplexing/",
                 meta: "Systems · Networking",
                 publishedAt: "2025-06-08",
                 related: [
                   {
-                    label: "Inside QUIC & HTTP/3, Ch. 3: Pipes and Hubs — The Architecture of Network I/O",
+                    label: "Inside QUIC & HTTP/3, Ch. 3: Pipes and Hubs — The Architecture of Network I/O (Chinese)",
                     href: "https://caozhiyi.cc/quicx-book/01_infrastructure/03_network_io_abstraction/"
                   }
                 ]
               },
           {
                 title: "Software Performance: CPU",
-                description: "An exploration of CPU hardware traits like multi-core execution, cache lines, and branch prediction, and how to optimize computational execution.",
+                description: "An exploration of CPU hardware traits like multi-core execution, cache lines, and branch prediction, and how to optimize compute-bound code.",
                 href: "/en/articles/software-performance-cpu/",
                 meta: "Systems · CPU",
-                publishedAt: "2025-05-31"
+                publishedAt: "2025-05-31",
+                related: [
+                  {
+                    label: "Production Performance Troubleshooting: From Flame Graph Blind Spots to RingBuffer Pitfalls",
+                    href: "/en/articles/production-performance-troubleshooting/"
+                  }
+                ]
               },
           {
-                title: "Software Performance: IO",
-                description: "An exploration of IO bottlenecks across disk, network, memory, and locks, and how system design trades long resources for short ones.",
+                title: "Software Performance: I/O",
+                description: "An exploration of I/O bottlenecks across disk, network, memory, and locks, and how system design leverages abundant resources to offset tight bottlenecks.",
                 href: "/en/articles/software-performance-io/",
-                meta: "Systems · Performance",
-                publishedAt: "2026-04-06"
+                meta: "Systems · I/O",
+                publishedAt: "2026-04-06",
+                related: [
+                  {
+                    label: "Production Performance Troubleshooting: From Flame Graph Blind Spots to RingBuffer Pitfalls",
+                    href: "/en/articles/production-performance-troubleshooting/"
+                  },
+                  {
+                    label: "Inside QUIC & HTTP/3, Ch. 2: The Art of Copies — The Philosophy of Zero-Copy Buffers (Chinese)",
+                    href: "https://caozhiyi.cc/quicx-book/01_infrastructure/02_zero_copy_buffer/"
+                  }
+                ]
               },
           {
-                title: "Architecture Practice: Data Conversion Service",
-                description: "Designing and building a high-throughput, zero-hardcoding extensible data service based on hexagonal architecture, chain of responsibility, and composite patterns.",
+                title: "Architecture in Practice: Building a Data Conversion Service",
+                description: "Designing and building a high-throughput, extensible data service with no hardcoded rules, combining hexagonal architecture, chain of responsibility, and composite patterns.",
                 href: "/en/articles/architecture-practice-data-conversion-service/",
                 meta: "Systems · Design",
                 publishedAt: "2024-12-11"
               },
           {
                 title: "Avoiding Software Decay",
-                description: "A reflection on why code inevitably slides into decay, and engineering strategies to mitigate technical debt.",
+                description: "A reflection on why codebases inevitably degrade over time, and engineering strategies to keep technical debt in check.",
                 href: "/en/articles/avoid-software-decay/",
                 meta: "Systems · Architecture",
                 publishedAt: "2025-05-10"
               },
           {
-                title: "When Query Meets Distributed",
+                title: "When Queries Meet Distributed Systems",
                 description: "An examination of list querying challenges in microservices, detailing the trade-offs between API composition, CQRS, and shared database patterns.",
                 href: "/en/articles/distributed-query/",
                 meta: "Systems · Design",
@@ -1140,7 +1182,7 @@ const sharedWritingGroups = {
                     href: "/en/articles/cppnet-networking-library/"
                   },
                   {
-                    label: "Network IO Multiplexing",
+                    label: "Network I/O Multiplexing",
                     href: "/en/articles/network-io-multiplexing/"
                   },
                   {
@@ -1161,7 +1203,7 @@ const sharedWritingGroups = {
                     href: "/en/articles/refactoring-cppnet/"
                   },
                   {
-                    label: "Network IO Multiplexing",
+                    label: "Network I/O Multiplexing",
                     href: "/en/articles/network-io-multiplexing/"
                   }
                 ]
@@ -1170,7 +1212,7 @@ const sharedWritingGroups = {
     },
     {
       name: "AI Coding",
-      description: "Essays on large models, context, tool use, and the engineering loops behind AI coding systems.",
+      description: "Essays on LLMs, context, tool use, and the engineering loops behind AI coding systems.",
       items: [
           {
                 title: "When AI Says \"I\"",
@@ -1180,96 +1222,102 @@ const sharedWritingGroups = {
                 publishedAt: "2026-12-04",
                 related: [
                   {
-                    label: "It Is Not a Lesser Human: Notes on What LLMs Actually Are",
+                    label: "Not a Lesser Human: Notes on What LLMs Actually Are",
                     href: "/en/articles/llm-intelligence-blackbox/"
                   }
                 ]
               },
           {
                 title: "AI Writes the Code for Us Now — So Who Understands It?",
-                description: "When AI writes ninety percent of the code and machines do most of the reading, who truly understands the code? Reflections on Anthropic's code review practices, the illusion of explanatory depth, and what AI explainers can never tell us.",
+                description: "When AI writes ninety percent of the code and machines do most of the reading, who truly understands the code? Reflections on Anthropic's code review practices, the illusion of explanatory depth, and what AI-generated explanations can never tell us.",
                 href: "/en/articles/who-understands-the-code/",
                 meta: "AI Coding · Code Review",
                 publishedAt: "2026-11-15",
                 related: [
                   {
-                    label: "Should We Still Learn CS Foundations in the Age of AI Coding?",
+                    label: "Should We Still Learn CS Fundamentals in the Age of AI Coding?",
                     href: "/en/articles/ai-basic-learning/"
                   }
                 ]
               },
           {
-                title: "Software Ate Only Half the World: From Rule-Based to Token-Based",
-                description: "A long-form reflection on why software has only ever eaten the rule-codifiable half of the world, and how tokens are opening a second industrial track for the other half.",
+                title: "Software Ate Only Half the World: From Rules to Tokens",
+                description: "A long-form reflection on why software has only ever eaten the rule-governed half of the world, and how tokens are opening a new trajectory for the rest.",
                 href: "/en/articles/software-second-half/",
                 meta: "AI Coding · Industry",
                 publishedAt: "2026-07-04"
               },
           {
                 title: "The Repriced Engineer",
-                description: "As the industry shifts from rule-based to token-based delivery, the capability bundle of software engineers is being repriced: raw coding depreciates while judgment becomes the new scarce asset.",
+                description: "As the industry shifts from rule-based to token-based delivery, software engineers' skill sets are being repriced: raw coding depreciates while judgment becomes the new scarce asset.",
                 href: "/en/articles/engineer-repricing/",
                 meta: "AI Coding · Career",
                 publishedAt: "2026-07-17"
               },
           {
-                title: "From API Gateway to AI Gateway: When Infrastructure Is Stretched by Tokens",
+                title: "From API Gateway to AI Gateway: How Tokens Reshape Infrastructure",
                 description: "LLM traffic breaks the two hidden assumptions of the traditional API gateway — opaque payloads and deterministic behavior — and forces a new infrastructure layer that governs non-deterministic calls.",
                 href: "/en/articles/ai-gateway-as-infra/",
                 meta: "AI Coding · Infra",
                 publishedAt: "2026-07-13"
               },
           {
-                title: "It Is Not a Lesser Human: Notes on What LLMs Actually Are",
+                title: "Not a Lesser Human: Notes on What LLMs Actually Are",
                 description: "An essay exploring the nature of LLM intelligence through the lens of Turing, Searle, compression theory, and convergent evolution.",
                 href: "/en/articles/llm-intelligence-blackbox/",
                 meta: "AI Coding · Intelligence",
                 publishedAt: "2026-06-27"
               },
           {
-                title: "You Think You're Chatting with AI, but You're Managing a Finite Textbox",
-                description: "An analysis of LLM context windows, system prompts, and multi-turn conversations to understand how to manage information within a finite attention budget.",
+                title: "You Think You're Chatting with AI — You're Actually Managing a Finite Text Box",
+                description: "An analysis of LLM context windows, system prompts, and multi-turn conversations — and how to manage information within a finite attention budget.",
                 href: "/en/articles/ai-chat-is-context-management/",
                 meta: "AI Coding · Context",
-                publishedAt: "2026-05-22"
+                publishedAt: "2026-05-22",
+                related: [
+                  {
+                    label: "First Principles of AI Coding, Ch. 9: Token Economics and the Art of Context Engineering",
+                    href: "https://caozhiyi.cc/ai-programming-book/en/09.Token%20Economics%20and%20the%20Art%20of%20Context%20Engineering/"
+                  }
+                ]
               },
           {
-                title: "Technical Beginners in the AI Era",
+                title: "Junior Engineers in the AI Era",
                 description: "A reflection on how AI affects the growth path of junior developers, and how to cultivate core judgment and systems thinking.",
                 href: "/en/articles/ai-area-studying/",
                 meta: "AI Coding · Career",
                 publishedAt: "2026-05-15"
               },
           {
-                title: "Should We Still Learn CS Foundations in the Age of AI Coding?",
-                description: "An examination of why foundational CS topics like data structures remain critical for developer judgment in the AI era.",
+                title: "Should We Still Learn CS Fundamentals in the Age of AI Coding?",
+                description: "An examination of why CS fundamentals like data structures and algorithms remain critical for developer judgment in the AI era.",
                 href: "/en/articles/ai-basic-learning/",
                 meta: "AI Coding · Foundations",
                 publishedAt: "2026-05-29"
               },
           {
-                title: "How Large Models “Think”",
+                title: "How LLMs \"Think\"",
                 description: "An explanation of tokens, attention, autoregressive generation, sampling, and why LLMs can be both impressive and unreliable in coding work.",
                 href: "/en/articles/ai-understanding-code-illusion/",
                 meta: "AI Coding · LLM",
                 publishedAt: "2026-05-20"
               },
           {
-                title: "Inside the Wave: From Vibe Coding to AI Collaboration",
+                title: "Riding the Wave: From Vibe Coding to AI Collaboration",
                 description: "A reflection on the evolution of AI coding from chatbots and Copilots to autonomous agents, and what it means for developers.",
                 href: "/en/articles/ai-collaboration/",
-                meta: "AI Coding · AI",
+                meta: "AI Coding · Collaboration",
                 publishedAt: "2025-12-14"
               }
       ]
     },
     {
       name: "Industry Reflections",
-      description: "Essays on engineering leadership, team work, and long-term technical judgment.",
+      description: "Essays on engineering leadership, teamwork, and long-term technical judgment.",
       items: [
           {
                 title: "The Developer's Diary (Fragments)",
-                description: "A developer diary styled as a sci-fi piece from 2023 to 2029, tracking a programmer's journey through AI collaboration and agent-driven workflows.",
+                description: "A sci-fi developer diary spanning 2023 to 2029, tracing one engineer's journey through AI collaboration and agent-driven workflows.",
                 href: "/en/articles/coding-diary/",
                 meta: "Reflection · Career",
                 publishedAt: "2026-05-27"
@@ -1285,7 +1333,7 @@ const sharedWritingGroups = {
     },
     {
       name: "Other",
-      description: "A placeholder category for writing that does not yet belong to a fixed topic.",
+      description: "Standalone essays and notes outside the main series.",
       items: [
           
       ]
@@ -1311,13 +1359,13 @@ const sharedConnect = {
   en: [
     {
       title: "GitHub",
-      description: "Browse the open-source repositories, documentation, and ongoing work.",
+      description: "Explore open-source repositories, protocol implementations, and ongoing engineering work.",
       href: "https://github.com/caozhiyi",
       meta: "Profile"
     },
     {
-      title: "Writing and long-form essays",
-      description: "This site serves as the front door for long-form technical work, books, and project context.",
+      title: "Long-Form Writing",
+      description: "The central home for essays, technical books, and the thinking behind each project.",
       href: "/en/about/",
       meta: "Author Profile"
     }
@@ -1393,8 +1441,8 @@ export const siteContent: Record<Locale, SiteContent> = {
   },
   en: {
     siteTitle: "Zhiyi Cao",
-    siteDescription: "Code, Books & Long-form Writing",
-    homeTitle: "Zhiyi Cao · System Architect | AI Engineering, High-Performance Networking",
+    siteDescription: "Code, Books & Long-Form Writing",
+    homeTitle: "Zhiyi Cao · Systems Architect | AI Engineering & High-Performance Networking",
     homePath: "/en/",
     oppositeLocale: {
       label: "中文",
@@ -1410,7 +1458,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     hero: {
       eyebrow: "A personal hub for books, projects, and technical writing.",
       title: "What I cannot create, I do not understand.",
-      description: "Turning complex real-world logic into runnable code, books, and writing, seeking the truth of technology through relentless creation.",
+      description: "Distilling complex real-world problems into working code, books, and essays—understanding technology by building it.",
       primaryCta: {
         label: "Explore books",
         href: "/en/books/"
@@ -1422,15 +1470,15 @@ export const siteContent: Record<Locale, SiteContent> = {
     },
     sections: {
       topicsTitle: "Current topics",
-      topicsIntro: "The site description stays broad on purpose, while the active themes remain visible here.",
+      topicsIntro: "The core problem spaces I'm actively exploring and writing about.",
       booksTitle: "Books",
-      booksIntro: "Long-form work keeps its own reading experience, and this site ties the tracks together.",
+      booksIntro: "Each book has its own dedicated reading experience, all gathered here.",
       projectsTitle: "Projects",
-      projectsIntro: "Open-source work is another way to show long-term technical judgment.",
+      projectsIntro: "Open-source code is another way of putting long-term engineering judgment into practice.",
       writingTitle: "Writing",
-      writingIntro: "The writing section will grow into a curated archive of essays, themes, and reading paths.",
-      connectTitle: "Find more",
-      connectIntro: "Use these entry points to continue following the work."
+      writingIntro: "A curated archive of essays, thematic series, and reading paths.",
+      connectTitle: "Connect",
+      connectIntro: "Follow along or get in touch through the links below."
     },
     topics: [
       {
@@ -1439,15 +1487,15 @@ export const siteContent: Record<Locale, SiteContent> = {
       },
       {
         name: "Networking",
-        description: "From protocol mechanics and cloud networking to traffic governance."
+        description: "From protocol mechanics and cloud networking to traffic management."
       },
       {
         name: "Protocol Engineering",
-        description: "Turning specifications into implementation, debugging, and production trade-offs."
+        description: "Turning protocol specifications into working implementations, debugging tools, and production-ready code."
       },
       {
         name: "AI-Assisted Development",
-        description: "Focusing on the principles, architecture, and engineering workflow behind AI coding systems."
+        description: "Exploring the principles, architecture, and engineering workflows behind AI coding systems."
       }
     ],
     books: sharedBooks.en,
@@ -1455,6 +1503,6 @@ export const siteContent: Record<Locale, SiteContent> = {
     writings: sharedWritings.en,
     writingGroups: sharedWritingGroups.en,
     connect: sharedConnect.en,
-    footer: "Built with Astro as the front door for books, projects, and technical writing."
+    footer: "Built with Astro — a home for books, open-source projects, and technical writing."
   }
 };

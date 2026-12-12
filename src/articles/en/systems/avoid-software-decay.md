@@ -4,7 +4,7 @@ seoTitle: "Why Software Rots: Causes of Technical Debt and How to Manage It"
 
 # How to Keep Software From Rotting
 
-Looking back, it's been almost eight years since I graduated. Across that span I've worked at a few places — some were major Chinese tech giants, some were just-IPO'd startups. I've touched a fair number of projects along the way, and the honest summary is this: **most of what I've seen was a debt-laden pile, structurally sound projects were the rare exception.** I've been quietly chewing on the same question for years — *why does code drift, almost inevitably, toward rot?* I'm sure every project starts out with serious thought and effort poured into it. And yet, given enough time, most of them collapse into something nobody enjoys touching.
+Looking back, it's been almost eight years since I graduated. Across that span I've worked at a few places — some were major Chinese tech giants, some were just-IPO'd startups. I've touched a fair number of projects along the way, and the honest summary is this: **most of what I've seen was a debt-laden mess; structurally sound projects were the rare exception.** I've been quietly chewing on the same question for years — *why does code drift, almost inevitably, toward rot?* I'm sure every project starts out with serious thought and effort poured into it. And yet, given enough time, most of them collapse into something nobody enjoys touching.
 
 There are non-technical reasons for this — schedule pressure, cross-team coordination, attrition. I'll set those aside. From a purely engineering angle: **is there a way to slow the decay?**
 
@@ -22,7 +22,7 @@ Can rot be avoided entirely? My answer: **no.** The root cause — change — is
 
 ## Designing for Change
 
-In *Clean Architecture*, Uncle Bob makes one point that I keep coming back to: **the essence of architectural design is to defer decisions.** Which database to use, which framework, which protocol to talk to other components — all the decisions that get treated as architectural in most rooms — are actually technical details. The real business logic, the so-called **core domain**, should be independent of all of them.
+In *Clean Architecture*, Uncle Bob makes one point that I keep coming back to: **the essence of architectural design is to defer decisions.** Which database to use, which framework, which protocol to talk to other components — all the decisions that get treated as architectural in most rooms — are actually technical details. The actual domain logic — the **core domain** — should be independent of all of them.
 
 This is the Dependency Inversion Principle, more or less: **higher-level logic should depend on abstractions, not on implementations.** "Abstractions" here, in OOP terms, just means a set of interfaces.
 
@@ -33,11 +33,11 @@ Another benefit of interface-based design: **testability**. If callers only see 
 *Microservices Patterns* lays out four levels of testing:
 
 - **Unit tests** — function, class, interface level.
-- **Integration tests** — connection-level tests against infrastructure (database, cache, config center, etc.).
-- **Component tests** — testing service-to-service interface calls.
-- **End-to-end tests** — full business flows starting from the front-end interface.
+- **Integration tests** — connection-level tests against infrastructure (database, cache, configuration service, etc.).
+- **Component tests** — testing an individual service in isolation through its external API, with downstream dependencies stubbed out.
+- **End-to-end tests** — full user workflows starting from the front-end interface.
 
-Top to bottom, the granularity gets coarser, the cost gets higher. Plenty of projects I've worked with had no unit tests, no integration tests — they wrote heads-down until something looked roughly complete, and then started from component tests, hand-crafting requests against the outer interface. Just getting the happy path running could take days. If a structural problem then surfaced, more heads-down rewriting. Of course schedules slip.
+Top to bottom, the granularity gets coarser, the cost gets higher. Plenty of projects I've worked with had no unit tests, no integration tests — they coded heads-down until something looked roughly complete, and only then started testing at the service boundary by hand-crafting requests against the outer API. Just getting the happy path running could take days. If a structural problem then surfaced, more heads-down rewriting. Of course schedules slip.
 
 **The further your tests are from the code, the more expensive each iteration becomes.** "Distance" here works on two axes: time between writing the code and testing it, and depth of the call stack between the test and the function under test. It's like the old shower analogy — if the temperature knob is far from the showerhead, your adjustments take a long time to show up, so you over-correct, swing too hot, then too cold.
 
@@ -59,7 +59,7 @@ Another SOLID principle worth dragging in here: **Open/Closed Principle (OCP) �
 - Adding without modifying means **the blast radius is bounded**. New features can't silently break old ones.
 - New logic isn't tangled into old logic, so testing is easier — you don't have to re-prove backward compatibility from scratch each time.
 
-I've seen plenty of monstrous implementations: one omnipotent class, one function several hundred lines long, sometimes north of a thousand. Logic written as a flat scroll, no encapsulation, no decomposition, basically untestable — covering its branch matrix in tests would require crafting inputs more elaborate than the function itself. **How could code like that not rot?** Every change has to be performed like internal surgery — slipped in carefully so as not to graze any nearby tissue — and naturally, your changes can't be tested either.
+I've seen plenty of monstrous implementations: one omnipotent class, one function several hundred lines long, sometimes north of a thousand. Logic laid out as one sprawling, linear script — no encapsulation, no decomposition, practically untestable — covering its branch matrix in tests would require crafting inputs more elaborate than the function itself. **How could code like that not rot?** Every change has to be performed like internal surgery — slipped in carefully so as not to graze any nearby tissue — and naturally, your changes can't be tested either.
 
 And testing is one of the central levers of code quality. *A Philosophy of Software Design* makes the point bluntly: **software development is, fundamentally, a fight against complexity.** Complexity shows up as:
 
@@ -67,11 +67,11 @@ And testing is one of the central levers of code quality. *A Philosophy of Softw
 - **Cognitive load** — the design isn't cohesive or well-decoupled, so to change one piece of code you need to know far too much. Miss any of it and the change goes wrong.
 - **Unknown unknowns** — the code doesn't make its knowledge explicit, so you can't even tell what you don't know.
 
-I expected the book to introduce some grand theory or advanced design idiom. It doesn't. It nags. About things you've heard a thousand times: how to write comments, how to name variables, how to make interface semantics unambiguous, how to make encapsulation deep (cohesive and self-contained, with the caller never needing to know what's inside)…
+I expected the book to introduce some grand theory or advanced design idiom. It doesn't. It nags — about things you've heard a thousand times: how to write comments, how to name variables, how to make interface semantics unambiguous, and how to build deep modules (a simple interface hiding substantial implementation complexity, so callers never have to care about what's inside).
 
-Code quality isn't won by a high-end technique or an elaborate process. **The precondition is that other people can read what you wrote.** The "I just need to read my own code" reply is easy to bat down: organizations restructure, people rotate in and out, your future self has a finite working memory, and "the future reader of this code" is often, well, you. To write code that other people can read, you have to write code from the reader's point of view. **Code is not just instructions for the computer — it's a communication channel between humans.** That mindset shift comes first; the practices follow.
+Code quality isn't won through clever tricks or elaborate processes. **The precondition is that other people can read what you wrote.** The "I just need to read my own code" reply is easy to bat down: organizations restructure, people rotate in and out, your future self has a finite working memory, and "the future reader of this code" is often, well, you. To write code that other people can read, you have to write code from the reader's point of view. **Code is not just instructions for the computer — it's a communication channel between humans.** That mindset shift comes first; the practices follow.
 
-The deeper you go into architectural ideas, the more they start to feel like the old Zen line — "the mountain is once again the mountain; the river is once again the river." The clichés of the industry — comments, naming, SOLID, design patterns — are clichés because they work. Apply them at a basic level and code quality goes up visibly. Internalize them and you don't end up sitting on debt that nobody can move anymore.
+The deeper you go into software architecture, the more it mirrors the old Zen saying about mastery — first a mountain is a mountain; then it is no longer a mountain; and finally, "a mountain is once again a mountain, and a river is once again a river." The clichés of the industry — comments, naming, SOLID, design patterns — are clichés because they work. Apply them at a basic level and code quality goes up visibly. Internalize them and you won't end up buried under technical debt that nobody dares to touch.
 
 ---
 
@@ -81,7 +81,7 @@ The deeper you go into architectural ideas, the more they start to feel like the
 
 Interface docs matter — especially for cross-team work, especially in a microservices world. Many teams rely on **process** to keep docs current. Better than nothing. But process always has gaps, and what I see in practice is that interface docs get stale, or never exist at all. People either pass them around verbally, or they go read the source.
 
-My take: **govern interfaces with technology, not with rules about humans.**
+My take: **enforce interface contracts with tooling, not with process rules for humans.**
 
-- For serialization formats (JSON, Protobuf, XML, etc.), prefer an IDL like **Protobuf** to define interfaces and let tooling generate the implementation. The `.proto` file is the docs. Drift between docs and code stops being a documentation problem and becomes a compile error.
+- For serialization formats (JSON, Protobuf, XML, etc.), prefer an IDL like **Protobuf** to define interfaces and let tooling generate the implementation. The `.proto` file *is* the documentation. Drift between docs and code stops being a documentation problem and becomes a compile error.
 - For HTTP APIs, hew as close as you reasonably can to **RESTful** conventions. Don't invent your own.

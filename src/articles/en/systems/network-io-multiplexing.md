@@ -1,8 +1,8 @@
 ---
-seoTitle: "select, poll, epoll: Differences and How Servers Handle Massive Connections"
+seoTitle: "select, poll, and epoll: How High-Concurrency Servers Handle I/O Multiplexing"
 ---
 
-# I/O Multiplexing and High-Performance Network Programming
+# Network I/O Multiplexing
 
 I/O multiplexing feels almost retro at this point. Dan Kegel posed the C10K problem at the turn of the century. Linux 2.6 introduced epoll. Nginx eventually showed how to do fully async I/O at the application layer. Somewhere along that line, single-machine concurrency stopped being a research topic and became a solved problem with a standard answer. Then the post-microservices era arrived — cloud-native everything, infrastructure that makes large-scale deployment trivial — and people more or less stopped talking about per-machine throughput. High-level languages like Java and Go keep extending their reach, the network APIs they expose get more and more abstracted, and the underlying I/O multiplexing primitives drift further away from day-to-day application code. Some engineers writing services today have never actually touched a `socket()` call.
 
@@ -16,7 +16,7 @@ Let's start with the socket API.
 
 Computer networking is one of the great inventions of the 20th century, and it spread faster than its inventors expected. It's what wired billions of endpoints into a single fabric and ultimately produced the internet — the third great wave of the information revolution, still rolling.
 
-Modern operating systems wrap the network stack inside the kernel and expose TCP/UDP interfaces to userspace. Those interfaces are how user-level code reads and writes the network. TCP carries 80%+ of internet traffic these days, so we'll center on TCP — UDP follows the same shape.
+Modern operating systems wrap the network stack inside the kernel and expose TCP/UDP interfaces to user space. Those interfaces are how user-level code reads and writes the network. TCP carries 80%+ of internet traffic these days, so we'll center on TCP — UDP follows the same shape.
 
 ### 1. `socket`
 
@@ -24,7 +24,7 @@ Modern operating systems wrap the network stack inside the kernel and expose TCP
 int socket(int domain, int type, int protocol);
 ```
 
-The starting point. This call asks the OS for a socket resource and returns a userspace descriptor. The kernel sets up everything that goes with it: receive buffer, send buffer, congestion control state, TCP state machine, and so on.
+The starting point. This call asks the OS for a socket resource and returns a user-space file descriptor. The kernel sets up everything that goes with it: receive buffer, send buffer, congestion control state, TCP state machine, and so on.
 
 ### 2. `bind`
 
@@ -105,15 +105,15 @@ If "one socket per thread" doesn't scale, the obvious next idea is **multiple so
 First, get rid of the blocking. On Linux, set `O_NONBLOCK`:
 
 ```c
-int32_t SocketNoblocking(uint64_t sock) {
-    int32_t old_option = fcntl(sock, F_GETFL);
-    int32_t new_option = old_option | O_NONBLOCK;
+int SocketNonblocking(int sock) {
+    int old_option = fcntl(sock, F_GETFL, 0);
+    int new_option = old_option | O_NONBLOCK;
     fcntl(sock, F_SETFL, new_option);
     return old_option;
 }
 ```
 
-Now `accept`, `send`, `recv` won't block on success or failure. Two new questions immediately appear:
+Now `accept`, `send`, `recv` return immediately instead of blocking. Two new questions immediately appear:
 
 1. How do you tell whether the call actually did anything (got a real connection, sent real bytes, read real bytes — vs. simply returning because it was non-blocking)?
 2. *When* should you call which socket?
@@ -122,9 +122,9 @@ Now `accept`, `send`, `recv` won't block on success or failure. Two new question
 
 ## Life After Non-Blocking
 
-The OS API resembles C-style functions, so the answer to question one looks like C-style error handling: check the return value, then check `errno`. Take `recv` on Linux:
+Because the OS socket API is a C API, the answer to question one follows standard C-style error handling: check the return value, then check `errno`. Take `recv` on Linux:
 
-1. Return value > 0 — bytes successfully copied from the kernel receive buffer into user memory. (When and how much the kernel buffered is invisible to user code.)
+1. Return value > 0 — bytes successfully copied from the kernel receive buffer into user-space memory. (When and how much the kernel buffered is invisible to user code.)
 2. Return value == 0 — the connection was closed.
 3. Return value < 0 — something went wrong; check `errno` to find out what.
 
@@ -150,11 +150,11 @@ This is essentially a notification mechanism. In I/O-multiplexing parlance, "a s
 
 So why didn't the world stop there? Why did epoll, kqueue, IOCP come later?
 
-The core problem with `select`/`poll`: **the kernel manages tracked sockets in a single, linear data structure** — `select` uses a fixed-size array, `poll` uses a linked list. When you register an interest, you append to that structure. When events fire, the call hands you the *entire* structure back. To find which socket actually fired, you have to scan the whole thing. With one thread tracking 10,000 sockets, every event triggers a full 10,000-entry scan. Untenable.
+The core problem with `select`/`poll`: **both pass a flat, linear set of descriptors across the user/kernel boundary on every call** — `select` uses a fixed-size bitmask (`fd_set`, typically capped at 1,024 fds), while `poll` removes that cap by taking a flat `struct pollfd[]` array. Every time you wait, the entire set has to be copied into the kernel and scanned linearly; when events fire, user space has to scan the whole set again to find which sockets are actually ready. With one thread tracking 10,000 sockets, every wakeup turns into a 10,000-entry scan. Untenable.
 
 ---
 
-## The epoll Driver Model
+## The epoll Event-Driven Model
 
 With that backdrop, we can talk about **epoll** properly. (macOS's `kqueue` is essentially the same idea; Windows IOCP is shaped quite differently. This piece sticks to Linux, so epoll it is.)
 
@@ -185,8 +185,8 @@ int epoll_ctl(int epfd, int op, int fd, struct epoll_event *event);
   - `EPOLL_CTL_ADD` — add a new fd to the watch set.
   - `EPOLL_CTL_MOD` — modify an existing fd's interest mask.
   - `EPOLL_CTL_DEL` — remove an fd.
-- `fd` — the target file descriptor. (Linux treats everything as a file, so this can be a regular file or a socket.)
-- `event` — what to watch for (passing `NULL` is an error).
+- `fd` — the target file descriptor (a socket, pipe, eventfd, or other pollable descriptor — regular disk files are not supported by `epoll`).
+- `event` — what to watch for (required for `EPOLL_CTL_ADD` and `EPOLL_CTL_MOD`; ignored and may be `NULL` for `EPOLL_CTL_DEL` on Linux 2.6.9+).
 
 `epoll_event`:
 
@@ -229,9 +229,9 @@ int epoll_wait(int epfd, struct epoll_event *events, int maxevents, int timeout)
   - `0` — return immediately.
   - `> 0` — block for that many milliseconds.
 
-Conceptually clean: create an epoll, register interests, wait. `epoll_wait` returns *only* the sockets that actually have events — none of the "scan everything to find the few that matter" overhead.
+Conceptually clean: create an epoll instance, register interests, wait. `epoll_wait` returns *only* the sockets that actually have events — none of the "scan everything to find the few that matter" overhead.
 
-Because `epoll_wait` itself still blocks, this style of multiplexing is often called **half-blocking I/O multiplexing**. Truly async I/O multiplexing requires the OS to provide fully asynchronous APIs that push the entire scheduling work into the kernel — but in production today, half-blocking is still the dominant style.
+Because `epoll_wait` itself still blocks, this style of multiplexing is known as **synchronous I/O multiplexing** (non-blocking I/O paired with a blocking readiness wait). Truly asynchronous I/O (like `io_uring` or Windows IOCP) pushes the actual data transfer and completion scheduling into the kernel — but in Linux production systems today, synchronous I/O multiplexing is still the dominant workhorse.
 
 ---
 
@@ -250,15 +250,15 @@ That's it. The flow when a socket has a read event:
 
 1. The NIC receives data and DMAs it into a pre-allocated buffer.
 2. A hardware interrupt nudges the CPU to process the packet.
-3. The kernel thread runs the protocol stack, identifies the five-tuple (protocol, source port, dest port, source IP, dest IP).
+3. The kernel handles the packet in softirq context (`NET_RX_SOFTIRQ`), walks it up the protocol stack, and identifies the five-tuple (protocol, source IP, source port, destination IP, destination port).
 4. The five-tuple resolves to a unique socket. Data goes into that socket's receive buffer; a "socket ready" callback fires.
-5. epoll's callback handler appends the socket to the doubly-linked list of ready sockets.
+5. epoll's callback handler appends the socket to the doubly linked list of ready sockets.
 6. `epoll_wait` returns those sockets to user space.
 7. User space processes them.
 
 What user space then does with that list is what differentiates **level-triggered (LT)** and **edge-triggered (ET)** — the famously interview-friendly distinction:
 
-1. **LT** — after the user space drains some data, the kernel re-checks whether the socket still has more readable data; if so, it stays in the active list and `epoll_wait` will return it again next time.
+1. **LT** — after user space drains some data, the kernel re-checks whether the socket still has more readable data; if so, it stays in the active list and `epoll_wait` will return it again next time.
 2. **ET** — once `epoll_wait` returns, the socket is removed from the list. You won't be notified again until *new* readable state arrives.
 
 ---
@@ -269,11 +269,11 @@ Epoll lets one thread handle many sockets. To go further, you want multiple thre
 
 ### One epoll per thread, or one shared epoll?
 
-This question is really about the relationship between a socket and a thread. **One epoll per thread** means a given socket's read/write events all wake up on the same thread; that thread owns the socket's entire lifecycle. **One shared epoll across threads** means a socket's events can wake up on any thread — which means you have to add your own synchronization to prevent multiple threads from operating on the same socket at once. epoll's API itself doesn't promise thread safety when multiple threads call `epoll_ctl` on the same socket either, so you'd need application-level locking.
+This question is really about the relationship between a socket and a thread. **One epoll per thread** means a given socket's read/write events all wake up on the same thread; that thread owns the socket's entire lifecycle. **One shared epoll across threads** means a socket's events can wake up on any thread. While `epoll_ctl` itself is synchronized inside the kernel, concurrent `epoll_wait` wakeups and read/write calls on the same socket from multiple threads still require application-level synchronization (or `EPOLLONESHOT`) to prevent data races and out-of-order reads.
 
 ### Where does the listening socket go?
 
-One socket many threads, or many sockets per thread? Lock it, or let the OS handle it?
+One listening socket shared across threads, or one per thread? Lock it, or let the OS handle it?
 
 This is the classic **thundering herd** problem: a new connection wakes up many threads, but only one of them can `accept` it; the rest were dragged out of sleep for nothing. There are several knobs that interact with this. Combine them and you get something like:
 
@@ -288,8 +288,8 @@ This is the classic **thundering herd** problem: a new connection wakes up many 
 
 Three workable strategies fall out of that:
 
-1. **Hand the listen socket around between threads explicitly**, but only register the read-event interest in *one* thread at a time. Add a load-balancing rule so socket counts stay roughly even. This is Nginx's classic approach (Nginx is multi-process, but the principle is the same). Famous enough now that almost everyone has heard of it.
-2. **`SO_REUSEPORT`.** Each thread owns its own listen socket, all bound to the same address and port. The kernel does the load balancing — when a connection comes in, the kernel decides which listening socket (and therefore which thread) gets woken. The catch: each listening socket has its own protocol-stack control block with its own half- and full-connection queues. If a thread dies, new connections that the kernel has already routed into that thread's queues will time out on the client.
+1. **Hand the listening socket around between threads explicitly**, but only register the read-event interest in *one* thread at a time. Add a load-balancing rule so socket counts stay roughly even. This is Nginx's classic approach (Nginx is multi-process, but the principle is the same). Famous enough now that almost everyone has heard of it.
+2. **`SO_REUSEPORT`.** Each thread owns its own listening socket, all bound to the same address and port. The kernel does the load balancing — when a connection comes in, the kernel decides which listening socket (and therefore which thread) gets woken. The catch: each listening socket has its own protocol-stack control block with its own SYN and accept queues. If a thread dies, new connections that the kernel has already routed into that thread's queues will time out on the client.
 3. **`EPOLLEXCLUSIVE`.** Set this flag on `epoll_ctl` registration and the kernel handles thundering-herd avoidance internally. Caveat: introduced in Linux 4.5, so check your kernel.
 
 The classic shape that emerges: each worker thread runs its own loop, blocked in `epoll_wait`, then asynchronously processes whatever sockets fired, then returns to `epoll_wait`. **One loop per thread.**
@@ -306,7 +306,7 @@ A request has three sections:
 2. Headers.
 3. Body.
 
-Each of those can be processed once received in full, but you don't get to receive each in full as a single chunk. Where the chunk boundaries fall is determined by TCP's congestion control, the sliding window, the kernel buffer size — TCP, sitting underneath, has no idea what HTTP packets look like and no responsibility for honoring them. So what happens when `recv` returns half of a request body? The application can't act on a partial body. The kernel buffer is fixed-size, and the moment you `recv` from it, the kernel reclaims that space.
+Each of those can be processed once received in full, but you don't get to receive each in full as a single chunk. Where the chunk boundaries fall is determined by TCP's congestion control, the sliding window, and the kernel buffer size — TCP, sitting underneath, has no idea what HTTP message boundaries look like and no responsibility for honoring them. So what happens when `recv` returns half of a request body? The application can't act on a partial body. The kernel buffer is fixed-size, and the moment you `recv` from it, the kernel reclaims that space.
 
 You have to maintain your own buffer. And it should:
 
@@ -337,13 +337,13 @@ Walking it back to what we've already covered:
 
 1. **`Selector`** — a wrapper over the underlying event-driven mechanism (epoll, kqueue, etc.). Different OSes provide different primitives; Java has to be portable, so `Selector` abstracts them.
 2. **`Channel`** — a wrapper over a socket. Reads and writes on a channel ultimately call into the OS socket APIs.
-3. **`Buffer`** — a wrapper over the buffer concept. Java provides two flavors: `HeapBuffer` (a.k.a. `ByteBuffer`) and `DirectBuffer`. `HeapBuffer`'s memory comes from inside the JVM and its lifecycle is GC-managed. `DirectBuffer` allocates directly on the OS heap, similar to `malloc`, and you manage its lifetime explicitly.
+3. **`Buffer`** — a wrapper over the buffer concept. Java provides two flavors of `ByteBuffer`: `HeapByteBuffer` and `DirectByteBuffer`. A `HeapByteBuffer` is backed by a byte array inside the JVM heap and managed by the garbage collector. A `DirectByteBuffer` allocates off-heap memory directly from the OS (similar to `malloc`), outside the GC's moving heap.
 
-Why have `DirectBuffer` at all when `HeapBuffer` exists?
+Why have `DirectByteBuffer` at all when `HeapByteBuffer` exists?
 
-Briefly: Java's GC algorithms (Parallel GC, G1, etc.) all do compaction at some point — moving live objects together to reduce fragmentation. Now picture this: you call `channel.send(byteBuffer)`, and right after the kernel begins reading from your buffer's memory address, the GC kicks in and *moves the buffer*. Disaster. So even if you pass a `HeapBuffer`, the JVM internally creates a temporary `DirectBuffer`, copies the data into a fixed location, and sends from there.
+Briefly: Java's GC algorithms (Parallel GC, G1, etc.) all do compaction at some point — moving live objects together to reduce fragmentation. Now picture this: you call `channel.write(byteBuffer)`, and right after the kernel begins reading from your buffer's memory address, the GC kicks in and *moves the array*. Disaster. So even if you pass a `HeapByteBuffer`, the JVM internally copies the data into a temporary `DirectByteBuffer` at a fixed address before issuing the syscall.
 
-Fundamentally the issue is GC's incompatibility with "memory whose address must remain stable for the duration of an operation." In principle the GC could be taught to pin in-flight buffers, but that complicates the GC implementation. `DirectBuffer` is the pragmatic answer.
+Fundamentally the issue is GC's incompatibility with "memory whose address must remain stable for the duration of an operation." In principle the GC could be taught to pin in-flight buffers, but that complicates the GC implementation. `DirectByteBuffer` is the pragmatic answer.
 
 ---
 
@@ -351,9 +351,9 @@ Fundamentally the issue is GC's incompatibility with "memory whose address must 
 
 Go developers can write what looks like synchronous network code and get high-performance concurrency out of it. What's the trick?
 
-There's no trick. As we've seen, the OS only offers half-blocking multiplexing primitives like epoll (full-async APIs aren't widespread yet). So Go must be using those underneath. Goroutines are user-space lightweight scheduling units; the OS doesn't see them. When you call something like `send` in Go, the underlying *thread* doesn't actually block — the runtime parks the *goroutine* off the thread and schedules a different runnable goroutine onto it (the GMP model). When does the parked goroutine wake back up? *When epoll says the socket is ready.*
+There's no trick. As we've seen, Linux traditionally relies on synchronous I/O multiplexing primitives like epoll (truly asynchronous APIs aren't yet universal). So Go must be using those underneath. Goroutines are lightweight user-space scheduling units; the OS doesn't see them. When you call something like `Write` on a socket in Go, the underlying *thread* doesn't actually block — the runtime parks the *goroutine* off the thread and schedules a different runnable goroutine onto it (the GMP model). When does the parked goroutine wake back up? *When epoll says the socket is ready.*
 
-So in essence Go is **half-blocking event-driven multiplexing with a goroutine façade on top**:
+So in essence, Go runs **synchronous I/O multiplexing underneath a goroutine façade**:
 
 1. On a blocking call, register the relevant event with epoll, swap the goroutine off.
 2. When epoll says the socket is ready, mark the goroutine runnable again.
@@ -375,10 +375,8 @@ In a stackless coroutine, calling `recv` works like this: the compiler splits th
 
 ## Wrapping Up
 
-Coming up on ten thousand words. We started from the raw socket API, walked through async I/O, talked through buffer design, and got into how high-level languages wrap all of this. Network programming is huge, and there are still big topics left untouched — zero copy, IOCP's Proactor model, the new `io_uring`. Even at this length, it's not exhaustive.
+We've covered a lot of ground here. We started from the raw socket API, walked through async I/O, talked through buffer design, and got into how high-level languages wrap all of this. Network programming is huge, and there are still big topics left untouched — zero copy, IOCP's Proactor model, the new `io_uring`. Even at this length, it's not exhaustive.
 
 Looking back, the underlying mechanism is the same throughout. What changes is how each layer *packages* it. Which is another way of saying — once you understand the foundation, the rest snaps into place.
 
 In server-side engineering, networking is the topic you don't get to skip. Whatever the language, whatever the framework — Nginx, Envoy, Pingora — they're all chasing better performance and more flexibility on top of the principles in this article. If this gets you to a point where the next time a related issue lands on your desk it doesn't feel completely opaque, that's enough for me.
-
-Onward, together.

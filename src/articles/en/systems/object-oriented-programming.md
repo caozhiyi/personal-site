@@ -6,11 +6,11 @@ seoTitle: "Why Object-Oriented Programming? From the Software Crisis to SOLID"
 
 I've wanted to write something about object-oriented programming for a long time, and held off because the topic is both basic and enormous, and I wasn't sure I could do it justice. Today, I'll take a swing at it anyway.
 
-OOP is one of those topics that's been around forever but never quite gets stale. It's *been* around because it's old — half a century is a long time for any single approach to stay in active use in software. It *stays fresh* because its underlying ideas have spread far beyond their original context: from single-machine architecture to distributed microservices, you can still see the OOP fingerprint everywhere.
+OOP is one of those topics that's been around forever but never quite gets stale. It has *endured* — half a century is a long time for any single approach to stay in active use in software. It *stays fresh* because its underlying ideas have spread far beyond their original context: from single-machine architecture to distributed microservices, you can still see the OOP fingerprint everywhere.
 
 I first ran into OOP back in school. *What is object-oriented programming?* Encapsulation, inheritance, polymorphism. That answers what it *is*, but not *why* it exists. To get at the why, you have to go back to the historical context that gave rise to it.
 
-In the 1960s, the industry hit what was eventually named the **software crisis**. Hardware was advancing fast, demand for software was exploding, and the procedural style of programming couldn't keep up. There was no good way to organize code or contain complexity. R&D costs ballooned. Big projects with armies of engineers kept failing. That pressure produced "software engineering" as a discipline, and eventually OOP — and only after OOP did the crisis ease at all.
+In the 1960s, the industry hit what was eventually named the **software crisis**. Hardware was advancing fast, demand for software was exploding, and the procedural style of programming couldn't keep up. There was no good way to organize code or contain complexity. Engineering costs ballooned. Big projects with armies of engineers kept failing. That pressure produced "software engineering" as a discipline, and eventually OOP — and only after OOP did the crisis ease at all.
 
 ## What's Wrong with Procedural Programming?
 
@@ -52,7 +52,7 @@ The root cause of all this lives in the procedural model itself. Procedural deco
 
 The procedural call pyramid:
 
-![oriented_process_programming](/images/articles/object-oriented-programming-1.png)
+![Top-down procedural call tree forming a rigid pyramid of nested function calls](/images/articles/object-oriented-programming-1.png)
 
 This shape leads to:
 
@@ -74,7 +74,7 @@ Every OOP textbook teaches the three pillars:
 
 Each pillar fixes a specific problem. **Encapsulation** addresses **visibility** — compile-time visibility checks make a class's internals invisible to its users. **Inheritance** addresses **code reuse and extensibility** — you no longer reuse at function granularity; new functionality can be added in derived classes without modifying the base. **Polymorphism** addresses **the rigidity of compile-time call structures** — execution paths can be reshaped at runtime.
 
-A note on how polymorphism is implemented: a class's methods get stored in a virtual function table (vtable). The compiler builds a vtable per class at compile time. At runtime, the instance's pointer is used to find its vtable, and the right method address is looked up there. It costs one extra pointer dereference compared to a direct function call, but it's enough to let execution flow stop being a frozen `if/else` graph hard-coded at compile time.
+A note on how polymorphism is implemented: a class's virtual methods get stored in a virtual function table (vtable). The compiler builds a vtable per class at compile time. At runtime, the instance's pointer is used to find its vtable, and the right method address is looked up there. It costs one extra pointer dereference compared to a direct function call, but it's enough to let execution flow stop being a frozen `if/else` graph hard-coded at compile time.
 
 These three pillars together unlock a deeper capability: **abstraction** — focus on what you care about, ignore what you don't.
 
@@ -87,13 +87,13 @@ public:
 };
 ```
 
-That's enough. Tomorrow, the design changes to "the tortoise and the hare" — different animal, same race. Just inherit `Runner` and implement `run()` for each new species. The race-loop code at the top doesn't need to know whether a person, a tortoise, or a rabbit is currently running. **That's what abstraction buys you.** It inserts a contract layer between caller and implementation, hides implementation details from the caller, and lets you change the implementation without breaking the caller — that's what we call decoupling.
+That's enough. Tomorrow, the design changes to "the tortoise and the hare" — different animal, same race. Just inherit from `Runner` and implement `run()` for each new species. The race-loop code at the top doesn't need to know whether a person, a tortoise, or a rabbit is currently running. **That's what abstraction buys you.** It inserts a contract layer between caller and implementation, hides implementation details from the caller, and lets you change the implementation without breaking the caller — that's what we call decoupling.
 
 Go's duck typing pushes this further: *if it walks like a duck and quacks like a duck, it's a duck.* What the duck is *for* — soup tonight, or release into a pond — is something animal-rights activists may care about, but software shouldn't. Programs stop being procedural pyramids and become networks of interacting classes. You're no longer modeling problems by carving up functions and defining data; you're modeling them by abstracting concepts and simulating their interactions in code. Closer to how the world actually works.
 
 So when does code count as "object-oriented"? Is writing C — which doesn't natively support OOP — automatically procedural? Is writing Java — which is OOP through and through — automatically object-oriented?
 
-Neither. **OOP is a way of thinking about problems**, not a property of the language. The essence is binding data to behavior and going through indirect (pointer/vtable) calls. Plenty of mature open-source C codebases (Nginx, the Linux kernel) use struct-with-function-pointer patterns extensively, which *is* OOP in spirit. And I've seen plenty of Java projects with sprawling globals, scattered direct accesses to data fields, and god-classes that touch every part of the business — that's not really OOP either, regardless of the language.
+Neither. **OOP is a way of thinking about problems**, not a property of the language. The essence is binding data to behavior and going through indirect (pointer/vtable) calls. Plenty of mature open-source C codebases (Nginx, the Linux kernel) use struct-with-function-pointer patterns extensively, which *is* OOP in spirit. And I've seen plenty of Java projects with sprawling globals, scattered direct accesses to data fields, and god-classes that touch every part of the application — that's not really OOP either, regardless of the language.
 
 So how do you actually do OOP well?
 
@@ -129,14 +129,14 @@ public:
 
 If this class is used by a desktop application that draws shapes *and* does a bit of geometry, the design is fine. If it's used by a backend system that will never draw anything, then `draw` doesn't belong here at all.
 
-There's no absolute answer for scoping responsibility. Different problem spaces and different feature footprints justify different splits. Slice too thin and you end up with anemic classes everywhere, *adding* complexity. Don't slice at all and you end up with bloated god-classes. My advice: in the early design phase, get the rough split right, and don't over-tune. As requirements iterate and you maintain the code, both you and your team will develop a deeper understanding of the domain. Rather than agonizing over fine-grained splits up front, optimize for *changeability* — which is what the next several principles are about. That said, don't go in *completely* heedless either; an obvious responsibility split early on is still essential. Everything in moderation. Without reading the situation, both leniency and strictness will cost you.
+There's no absolute answer for scoping responsibility. Different problem spaces and different feature footprints justify different splits. Slice too thin and you end up with anemic classes everywhere, *adding* complexity. Don't slice at all and you end up with bloated god-classes. My advice: in the early design phase, get the rough split right, and don't over-tune. As requirements iterate and you maintain the code, both you and your team will develop a deeper understanding of the domain. Rather than agonizing over fine-grained splits up front, optimize for *changeability* — which is what the next several principles are about. That said, don't go in *completely* heedless either; an obvious responsibility split early on is still essential. Everything in moderation. Without reading the context, both under-design and over-engineering will cost you.
 
 ### Open/Closed
 
 OCP is the umbrella over the rest. The goal is to **add new functionality without modifying existing code**. Two clean wins:
 
 - If new functionality doesn't touch old code, **the blast radius is contained**, and tests are simple.
-- It implies the architecture is *pluggable*. New engineers don't have to spelunk through the old code to add features; they implement to a well-known contract and ship.
+- It implies the architecture is *pluggable*. New engineers don't have to spelunk through the old code to add features; they implement a well-defined contract and ship.
 
 How do you actually obey OCP? Abstraction, again. Express intent through interfaces. Callers don't see implementations. New functionality arrives by adding new derived types. For a reporting feature with multiple output formats:
 
@@ -150,16 +150,16 @@ public:
 Different report types each implement this interface. Pair it with a static-registration factory:
 
 ```cpp
-class ReporterFactor {
+class ReporterFactory {
 private:
     static std::map<std::string, IReporter*> reporter_map;
 public:
-    static bool registe(std::string name, IReporter*);
+    static bool registerReporter(std::string name, IReporter* reporter);
     static IReporter* getReporter(std::string name);
 };
 ```
 
-Each new class registers itself with the factory; the application picks one dynamically (e.g., from config). Adding a new report format requires *zero* edits to existing code. The example is C++ specific because C++ has no reflection. In Java or Go, runtime scanning means new classes don't even need to register themselves explicitly.
+Each new class registers itself with the factory; the application picks one dynamically (e.g., from config). Adding a new report format requires *zero* edits to existing code. This example is C++-specific because C++ lacks runtime reflection. In Java, frameworks like Spring can discover implementations via classpath scanning and annotations; in Go, packages typically self-register cleanly via `init()` functions.
 
 ### Liskov Substitution
 
@@ -174,12 +174,12 @@ class Rectangle {
 public:
     virtual void SetLength(int length);
     virtual int GetLength();
-    virtual void SetWeight(int weight);
-    virtual int GetWeight();
+    virtual void SetWidth(int width);
+    virtual int GetWidth();
     // ...
 protected:
     int length_;
-    int weight_;
+    int width_;
 };
 ```
 
@@ -190,13 +190,13 @@ class Square : public Rectangle {
 public:
     virtual void SetLength(int length);
     virtual int GetLength();
-    virtual void SetWeight(int weight);
-    virtual int GetWeight();
+    virtual void SetWidth(int width);
+    virtual int GetWidth();
     // ...
 };
 ```
 
-Looks fine. It's not. The new `Square` carries both `length_` and `weight_`, which is wasteful. More importantly, `Square` carries an *implicit* invariant — setting one of length/width has to set the other. The base class doesn't have that invariant. That implicit rule is exactly the kind of mismatch that detonates in production at the worst time.
+Looks fine. It's not. The new `Square` carries both `length_` and `width_`, which is wasteful. More importantly, `Square` carries an *implicit* invariant — setting either length or width has to update the other. The base class doesn't have that invariant. That implicit rule is exactly the kind of mismatch that detonates in production at the worst time.
 
 ### Interface Segregation
 
@@ -219,25 +219,31 @@ Different roles implement this. `deleteUser` is admin-only, so the regular-user 
 
 Earlier I described the procedural call pyramid: top-level logic depends on bottom-level implementations. DIP says **don't do that**. High-level business logic should depend on **abstractions**, not on concrete implementations.
 
-Why this matters becomes obvious the minute you try to write tests. Across the projects I've worked on, plenty couldn't unit-test anything. They claimed to be agile but still ran a waterfall in disguise — heads-down build, then a long integration phase trying to wire the database, message broker, and other infrastructure together so that a request could be sent from the top and traced down through the call chain. DIP says: decouple from low-level details via interfaces. Linux did this decades ago — file operations are abstracted as a struct of function pointers:
+Why this matters becomes obvious the minute you try to write tests. Across the projects I've worked on, plenty couldn't unit-test anything. They claimed to be agile but still ran a waterfall in disguise — heads-down build, then a long integration phase trying to wire the database, message broker, and other infrastructure together so that a request could be sent from the top and traced down through the call chain. DIP says: decouple from low-level details via interfaces. Linux's Virtual File System (VFS) did this decades ago — file operations are abstracted behind a struct of function pointers (`struct file_operations`):
 
 ```c
-struct FILE {
-  void (*open)(char* name, int mode);
-  void (*close)();
-  int (*read)();
-  void (*write)(char);
-  void (*seek)(long index, int mode);
+struct file_operations {
+    int (*open)(struct inode *inode, struct file *filp);
+    int (*release)(struct inode *inode, struct file *filp);
+    ssize_t (*read)(struct file *filp, char *buf, size_t count, loff_t *offset);
+    ssize_t (*write)(struct file *filp, const char *buf, size_t count, loff_t *offset);
+    loff_t (*llseek)(struct file *filp, loff_t offset, int whence);
 };
 ```
 
 ```c
-struct FILE console = {open, close, read, write, seek};
+struct file_operations console_fops = {
+    .open    = console_open,
+    .release = console_release,
+    .read    = console_read,
+    .write   = console_write,
+    .llseek  = console_llseek,
+};
 ```
 
 The implementation behind those pointers can write to disk, memory, or the network. The caller doesn't care. New file types can be added without touching the caller. That's DIP, in plain form.
 
-### One More: Separating Control From Business
+### One More: Separating Control Logic from Business Logic
 
 Outside SOLID there's another principle worth dragging in.
 
@@ -246,7 +252,7 @@ All code falls into two buckets:
 1. **Business logic** — the actual feature. In e-commerce that's orders and payments; in food delivery that's order placement and dispatch.
 2. **Control logic** — supporting machinery for the business path: threading, retries, transport, scheduling, error propagation.
 
-**Business logic makes money. Control logic saves money.** Good business design grows revenue. Good control design grows robustness, performance, and resource efficiency.
+**Business logic makes money. Control logic saves money.** Good business design grows revenue. Good control design improves robustness, performance, and resource efficiency.
 
 At the system-architecture level, the long-running trend has been to push control logic *down* — first into infrastructure, then into middleware, now into cloud-native primitives — so that application engineers can focus on business. The same principle applies to single components: don't fuse the business core to the control layer. When you need to refactor the control layer, the business code shouldn't move.
 
@@ -254,12 +260,12 @@ A Java threading example. Java offers a simple `Thread` wrapper — extend `Thre
 
 ```java
 public class OrderProcessor extends Thread {
-    public void order_handle() {
+    public void handleOrder() {
         // blocking receive + processing
     }
 
     public void run() {
-        order_handle();
+        handleOrder();
     }
 }
 ```
@@ -269,12 +275,12 @@ This binds threading concerns to business concerns. Want to change how threads t
 Cleaner: abstract the business processing as a contract:
 
 ```java
-public interface Bussiness {
+public interface BusinessTask {
     void handle();
 }
 ```
 
-Each business flow implements `Bussiness`. What gets handed across thread boundaries isn't a business-specific input — it's a `Bussiness` instance. The thread loop just calls `handle()`. The thread layer no longer knows anything about the business; the business layer no longer knows or cares which thread is executing it, whether the pool is shared or split. **Full decoupling between control and business.**
+Each business flow implements `BusinessTask`. What gets handed across thread boundaries isn't a business-specific input — it's a `BusinessTask` instance. The thread loop just calls `handle()`. The thread layer no longer knows anything about the business; the business layer no longer knows or cares which thread is executing it, or whether the pool is shared or split. **Full decoupling between control logic and business logic.**
 
 Of those five SOLID principles, SRP and ISP are about responsibility partitioning, OCP and DIP are about abstraction-driven decoupling, and LSP is a constraint on inheritance. With those tools laid out, the question "how do you actually use OOP well?" has more or less been answered.
 
@@ -286,24 +292,24 @@ The literature on design patterns is enormous. I won't go through them one by on
 
 To keep all 23 GoF design patterns straight, they are typically divided into three main buckets based on their purpose: **Creational** (how objects are made), **Structural** (how objects are composed), and **Behavioral** (how objects interact). Each pattern fits a different design situation:
 
-- **Creational (Object Creation)** — Singleton, Abstract Factory, Factory Method, Prototype, Builder.
-- **Behavioral (Behavior)** — Chain of Responsibility, Command, Strategy, Visitor, Iterator, Mediator, Observer, Interpreter, Memento, Template Method, State.
-- **Structural (Structure)** — Adapter, Decorator, Bridge, Composite, Flyweight, Proxy, Facade.
+- **Creational** — Singleton, Abstract Factory, Factory Method, Prototype, Builder.
+- **Structural** — Adapter, Decorator, Bridge, Composite, Flyweight, Proxy, Facade.
+- **Behavioral** — Chain of Responsibility, Command, Strategy, Visitor, Iterator, Mediator, Observer, Interpreter, Memento, Template Method, State.
 
 This classification is your high-level map — keep these three buckets in mind, and you'll find it much easier to categorize them in your head.
 
-Jokes aside: design patterns are best understood as **proven OOP practices for recurring situations**. Each pattern is an abstraction of a problem shape. A few examples:
+In practice, design patterns are best understood as **proven OOP practices for recurring situations**. Each pattern is an abstraction of a problem shape. A few examples:
 
 - **Factory** — abstracts the creation of instances of a common interface, so callers don't have to know the concrete type.
 - **Abstract Factory** — abstraction over factories themselves. Many articles say it abstracts "product families," which leaves people confused. Plainer version: an abstract factory creates factories, which create concrete instances.
 - **Builder** — encapsulates a complex construction process. If creating an instance involves intricate logic, put that logic explicitly inside a builder.
-- **Chain of Responsibility** — an abstraction for serialized strategy execution. When data needs to flow through a fixed sequence of policies, compose them as a chain.
+- **Chain of Responsibility** — an abstraction for sequential strategy execution. When data needs to flow through a fixed sequence of policies, compose them as a chain.
 - **Strategy** — abstracts an algorithm. When an algorithm has several implementations, lift the algorithm into an interface and swap implementations dynamically.
 - **Iterator** — abstracts iteration so the caller can walk a collection without knowing the underlying structure.
 - **Observer** — abstracts call relationships so callers don't have to know callees; method invocation becomes event notification.
 
-When you spot a similar shape in your own code, **try a pattern first**. Especially if you're not yet at the level where you can reasonably invent a *new* pattern, you should be careful about saying "my approach is better." The shape is so similar — what does your version actually buy you over the established one? That argument, of course, only works if you already know the patterns and their use cases. New developers often find pattern catalogs dry and abstract; reading them feels like chewing wax. That's normal. Without enough code under your belt, design patterns are hard to internalize. The advice that's worked for me: treat them like learning a new vocabulary — keep the categories in mind (the classification helps), and keep an eye out for their shapes in real code. Eventually it clicks.
+When you spot a similar shape in your own code, **try a pattern first**. Especially if you're not yet at the level where you can reasonably invent a *new* pattern, you should be careful about saying "my approach is better." The shape is so similar — what does your version actually buy you over the established one? That argument, of course, only works if you already know the patterns and their use cases. New developers often find pattern catalogs dry and abstract — reading them cover to cover can feel like slogging through a textbook with no concrete problem in sight. That's normal. Without enough code under your belt, design patterns are hard to internalize. The advice that's worked for me: treat them like learning a new vocabulary — keep the categories in mind (the classification helps), and keep an eye out for their shapes in real code. Eventually it clicks.
 
 We've covered a lot — why we needed OOP, how to use OOP well, what the best practices look like. Reading and writing aren't the same thing, though. Many of these rules can't be fully understood by reading about them; you have to learn what *bad* feels like before what *good* feels like makes sense.
 
-Listen with your ears, think with your heart, and may the wisdom of code be with you.
+Read carefully, build thoughtfully, and let real production systems teach you the rest.

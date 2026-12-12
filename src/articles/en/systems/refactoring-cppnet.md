@@ -1,5 +1,5 @@
 ---
-seoTitle: "Refactoring CppNet: Four-Layer Decoupling, Dropping IOCP, and Lock-Free Threading"
+seoTitle: "Refactoring CppNet: Four-Layer Decoupling, Dropping IOCP, and Shared-Nothing Threading"
 description: "Notes on refactoring CppNet from three layers to four: introducing a dedicated dispatcher and hierarchical timing wheel, replacing global locks with thread-local maps, why Windows moved from IOCP to wepoll, and thundering-herd trade-offs."
 ---
 
@@ -23,9 +23,9 @@ To save you from digging through old commits, here is how the original codebase 
 
 It had three broad layers:
 
-- **Bottom layer — `action` (event driver)**: Wrapped `epoll` and `IOCP`, while also moonlighting as the manager for all timers and cross-thread I/O tasks. Passing the next timer deadline into the event loop's blocking wait is standard practice, of course, but pushing timer instance management all the way down into `action` violated single responsibility outright. Looking back, that was simply wrong — almost laughable.
+- **Bottom layer — `action` (event driver)**: Wrapped `epoll` and `IOCP`, while also moonlighting as the manager for all timers and cross-thread I/O tasks. Passing the next timer deadline into the event loop's blocking wait is standard practice, of course, but pushing timer instance management all the way down into `action` violated the Single Responsibility Principle outright. Looking back, that was simply wrong — almost laughable.
 - **Middle layer — `sessions` (session management)**: Owned socket lifecycles and actual data reads/writes. Because sockets were managed with smart pointers, this layer kept a single global `map` holding every active socket, forcing every lookup and update to take a lock.
-- Even worse was how event contexts were passed to the OS. Every `event` was also wrapped in a smart pointer. Because platform event APIs only give you a raw `void*` user-data slot (`epoll_event` on Linux, `OVERLAPPED` on Windows), the original code took the address of the smart pointer itself and stuffed that into `void*`. That forced every function down the chain to pass smart pointers by reference, which broke polymorphic conversions on pass-by-value. Again — wrong, and painful to look back on.
+- Even worse was how event contexts were passed to the OS. Every `event` was also wrapped in a smart pointer. Because platform event APIs expect a raw pointer for per-event context (`epoll_event.data.ptr` on Linux, an `OVERLAPPED*` struct on Windows), the original code took the address of the smart pointer itself and stuffed that into the raw context slot. That forced every function down the chain to pass smart pointers by reference, which broke polymorphic conversions on pass-by-value. Again — wrong, and painful to look back on.
 - **Top layer — `interface`**: The public API surface exposed to callers, which held up fine.
 
 ```text
@@ -47,7 +47,7 @@ The refactored architecture splits cleanly into four layers:
   1. **Driving `action`**: Running whichever platform event driver sits behind the abstract interface;
   2. **Driving `timer`**: Timers are rebuilt as a hierarchical timing wheel; on every loop tick, the dispatcher computes the timeout until the next timer fires and passes it to `action`;
   3. **Driving `task`**: Each `dispatcher` runs on its own dedicated thread with zero locks on local state; cross-thread interactions are marshaled as `task`s posted onto the target dispatcher's thread.
-- **Above `dispatcher` — `sessions` (session management)**: Sockets still live in a `map`, except the map is now thread-local (TLS). Each thread maintains its own independent map, eliminating lock contention completely; once created, a socket stays pinned to a single thread for its entire lifetime. Each socket's `event` is now a raw pointer allocated from a memory pool, fitting naturally into the OS `void*` context slot.
+- **Above `dispatcher` — `sessions` (session management)**: Sockets still live in a `map`, except the map is now thread-local. Each thread maintains its own independent map, eliminating lock contention completely; once created, a socket stays pinned to a single thread for its entire lifetime. Each socket's `event` is now a raw pointer allocated from a memory pool, fitting naturally into the OS `void*` context slot.
 - **Top layer — `interface`**: Still the public API layer.
 
 ```text
@@ -97,16 +97,16 @@ To verify which combinations of `SO_REUSEPORT`, `EPOLLEXCLUSIVE`, listening sock
 | ✅ | ❌ | 1 | 1 | 8 | ❌ |
 | ✅ | ❌ | 1 | 8 | 8 | ✅ |
 
-The takeaway is unambiguous: **both `SO_REUSEPORT` and `EPOLLEXCLUSIVE` must be paired with one `epoll` instance per thread to reliably eliminate the thundering herd.**
+The takeaway is unambiguous: **either `SO_REUSEPORT` or `EPOLLEXCLUSIVE` must be paired with one `epoll` instance per thread to reliably eliminate the thundering herd.**
 
 ### Why Pin Each Socket to a Single Thread?
 
 Once you settle on one `epoll` instance per thread with `SO_REUSEPORT` or `EPOLLEXCLUSIVE`, binding each accepted socket to the thread that accepted it follows naturally. Keeping every socket inside one thread for its entire lifetime removes per-connection races and locks, slashing code complexity.
 
-Still, it is worth asking the obvious pushback: is there ever a real reason to let multiple threads operate on the same socket? The main argument is mitigating **read starvation** — if a thread happens to host several very busy sockets, quieter sockets sharing that thread may wait longer to be read. Two practical realities blunt that concern:
+Still, it is worth addressing the obvious pushback: is there ever a real reason to let multiple threads operate on the same socket? The main argument is mitigating **read starvation** — if a thread happens to host several very busy sockets, quieter sockets sharing that thread may wait longer to be read. Two practical realities blunt that concern:
 
 1. **Severe imbalance is rare in practice**: Because the kernel distributes incoming connections across threads, load averages out naturally; having all hot connections land on one thread while other threads sit idle is an edge case for most workloads.
-2. **Read-buffer sizing provides a clean valve**: Tuning down the per-read buffer size for your workload bounds how long any single socket can hold the loop, keeping tail latency in check for neighboring sockets.
+2. **Read-buffer sizing provides a clean safety valve**: Tuning down the per-read buffer size for your workload bounds how long any single socket can hold the loop, keeping tail latency in check for neighboring sockets.
 
 ---
 

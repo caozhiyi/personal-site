@@ -58,7 +58,7 @@ Why does the Linux path have to drain the entire receive buffer on a read event?
 - **Level-Triggered (LT)**: As long as unread bytes remain in a socket's receive buffer, the next `epoll_wait` will fire again — even if no new data arrived in between.
 - **Edge-Triggered (ET)**: The kernel notifies you only once when new data arrives. If you leave bytes behind in the buffer, subsequent `epoll_wait` calls stay silent until fresh data shows up.
 
-LT tends to be slightly less efficient than ET. Inside the kernel, `epoll` maintains two structures: a **red-black tree** tracking all registered sockets (along with their handles and callbacks), and a **ready list** holding descriptors with active events. Under ET, `epoll_wait` simply drains the ready list and returns; under LT, sockets that still have unread data have to be placed back onto the ready list.
+LT tends to be slightly less efficient than ET. Inside the kernel, `epoll` maintains two structures: a **red-black tree** tracking all registered sockets (along with their file descriptors and callbacks), and a **ready list** holding descriptors with active events. Under ET, `epoll_wait` simply drains the ready list and returns; under LT, sockets that still have unread data have to be placed back onto the ready list.
 
 CppNet uses Edge-Triggered mode. The well-known catch with ET is **read starvation**: if two sockets share a thread and the first is saturated with inbound traffic, looping until `EAGAIN` can monopolize the thread and delay reads on the second socket, which clients experience as sluggish responses. There is no free lunch here — choosing a trigger mode and bounding per-iteration reads comes down to your workload.
 
@@ -91,14 +91,14 @@ With connections and I/O in place, one key piece remains: buffer management. Sho
 
 TCP is a byte stream with no built-in message boundaries. A single `recv` can easily return half a message, leaving the application unable to parse anything until the rest arrives. A practical networking library therefore maintains an internal buffer that grows dynamically for arbitrary payloads while keeping memory copies to a minimum.
 
-In its session layer, CppNet uses a **loop-buffer (chunked ring buffer)** backed by a memory pool. Each fixed-size block maintains its own read and write pointers, and blocks are chained into a linked list with another pair of read/write pointers tracking the list itself. Appending incoming bytes simply writes sequentially into the tail block or links in a fresh block from the pool — existing data never gets shifted or re-copied.
+In its session layer, CppNet uses a chunked ring buffer (`LoopBuffer`) backed by a memory pool. Each fixed-size block maintains its own read and write pointers, and blocks are chained into a linked list with another pair of read/write pointers tracking the list itself. Appending incoming bytes simply writes sequentially into the tail block or links in a fresh block from the pool — existing data never gets shifted or re-copied.
 
-The last piece is moving bytes efficiently between the kernel and this chunked buffer. Early on, I allocated a temporary stack buffer for `recv` and `send`, then copied between the stack buffer and the `loop-buffer` — paying an unnecessary extra copy on every call. Switching to Linux's scatter/gather syscalls — **`readv` and `writev`** — lets the kernel read directly into or write directly from multiple non-contiguous blocks in a single syscall, advancing pointers afterward by the returned byte count. It fits the linked-chunk layout of `loop-buffer` like a glove.
+The last piece is moving bytes efficiently between the kernel and this chunked buffer. Early on, I allocated a temporary stack buffer for `recv` and `send`, then copied between the stack buffer and `LoopBuffer` — paying an unnecessary extra copy on every call. Switching to Linux's scatter/gather syscalls — **`readv` and `writev`** — lets the kernel read directly into or write directly from multiple non-contiguous blocks in a single syscall, advancing pointers afterward by the returned byte count. It fits the linked-chunk layout of `LoopBuffer` like a glove.
 
 ---
 
 ## Closing Notes
 
-It took about six months of spare time across two jobs to get CppNet into shape, and writing it down felt like a good milestone.
+It took about six months of spare time across two jobs to get CppNet into shape, and writing it up felt like a good milestone.
 
 The full source lives in the [CppNet GitHub repository](https://github.com/caozhiyi/CppNet) — issues, feedback, and discussion are always welcome.
